@@ -1,0 +1,189 @@
+import { useEffect, useState } from "react";
+import { useParams } from "react-router";
+import { CLOSED_REASONS } from "@app/shared";
+import { getErrorMessage } from "../api/client.js";
+import { getPublicEvent } from "../api/public.js";
+import LandingPage from "../components/landing/LandingPage.jsx";
+import DynamicForm from "../components/registration/DynamicForm.jsx";
+import TicketPicker, { seatsLeftText } from "../components/registration/TicketPicker.jsx";
+import EmptyState from "../components/ui/EmptyState.jsx";
+import ErrorMessage from "../components/ui/ErrorMessage.jsx";
+import Spinner from "../components/ui/Spinner.jsx";
+import { formatDate, formatTime } from "../utils/dateTime.js";
+
+// "Sun, 10 Jan 2027, 10:00 am"
+function formatDateAndTime(isoDate) {
+  return `${formatDate(isoDate)}, ${formatTime(isoDate)}`;
+}
+
+// The message a visitor sees when registration is not open (DESIGN §3 reasons).
+function getClosedMessage(reason, event) {
+  if (reason === CLOSED_REASONS.CANCELLED) {
+    return "This event has been cancelled.";
+  }
+  if (reason === CLOSED_REASONS.CLOSED) {
+    return "Registrations for this event are closed.";
+  }
+  if (reason === CLOSED_REASONS.NOT_STARTED) {
+    return `Registration opens on ${formatDateAndTime(event.registrationStartAt)}.`;
+  }
+  if (reason === CLOSED_REASONS.ENDED) {
+    return `Registration closed on ${formatDateAndTime(event.registrationEndAt)}.`;
+  }
+  if (reason === CLOSED_REASONS.SOLD_OUT) {
+    return "All seats are booked. This event is sold out.";
+  }
+  return "Registration is not open right now.";
+}
+
+// If only one ticket can be picked, we pick it for the visitor.
+function getStartingTicketId(tickets) {
+  const availableTickets = tickets.filter((ticket) => ticket.remaining > 0);
+  if (availableTickets.length === 1) {
+    return availableTickets[0]._id;
+  }
+  return "";
+}
+
+// The registration box under the landing page: tickets + form, or the reason it is closed.
+function RegistrationBox({ event, registration }) {
+  const [selectedTicketId, setSelectedTicketId] = useState(getStartingTicketId(event.tickets));
+  const [ticketError, setTicketError] = useState("");
+
+  function handleTicketSelect(ticketId) {
+    setSelectedTicketId(ticketId);
+    setTicketError("");
+  }
+
+  // DynamicForm has already checked the answers. We check the ticket here.
+  // Sending the registration to the server is added in C7.3.
+  async function handleRegister() {
+    if (!selectedTicketId) {
+      setTicketError("Please choose a ticket");
+      return;
+    }
+  }
+
+  if (!registration.open) {
+    return (
+      <p className="rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+        {getClosedMessage(registration.reason, event)}
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <p className="text-sm text-gray-600">
+        {seatsLeftText(event.eventRemaining)} · Registration closes on{" "}
+        {formatDateAndTime(event.registrationEndAt)}
+      </p>
+      <TicketPicker
+        tickets={event.tickets}
+        selectedTicketId={selectedTicketId}
+        onSelect={handleTicketSelect}
+        error={ticketError}
+      />
+      <DynamicForm formFields={event.formFields} submitLabel="Register" onSubmit={handleRegister} />
+    </div>
+  );
+}
+
+// /event/:slug: the page anyone can open without logging in (PDF M7).
+function PublicEventPage() {
+  const { slug } = useParams();
+
+  const [pageData, setPageData] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [isNotFound, setIsNotFound] = useState(false);
+  const [reloadCount, setReloadCount] = useState(0);
+
+  useEffect(() => {
+    // If the visitor leaves before the answer comes, we must not update this page.
+    let isPageClosed = false;
+
+    async function loadEvent() {
+      try {
+        const data = await getPublicEvent(slug);
+        if (!isPageClosed) {
+          setPageData(data);
+          document.title = data.event.name;
+        }
+      } catch (error) {
+        if (isPageClosed) {
+          return;
+        }
+        // 404 = no such event, or it is still a draft.
+        if (error.response && error.response.status === 404) {
+          setIsNotFound(true);
+        } else {
+          setLoadError(getErrorMessage(error));
+        }
+      } finally {
+        if (!isPageClosed) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadEvent();
+
+    return () => {
+      isPageClosed = true;
+    };
+  }, [slug, reloadCount]);
+
+  function handleRetry() {
+    setLoadError("");
+    setIsLoading(true);
+    setReloadCount((count) => count + 1);
+  }
+
+  if (isLoading) {
+    return (
+      <main className="flex justify-center p-12 text-indigo-600">
+        <Spinner />
+      </main>
+    );
+  }
+
+  if (isNotFound) {
+    return (
+      <main className="mx-auto max-w-md p-8">
+        <EmptyState title="Event not found" message="This event does not exist or is not public." />
+      </main>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <main className="mx-auto max-w-md p-8">
+        <ErrorMessage message={loadError} onRetry={handleRetry} />
+      </main>
+    );
+  }
+
+  const { event, registration } = pageData;
+  const isCancelled = event.status === "cancelled";
+
+  return (
+    <main>
+      {isCancelled && (
+        <p className="bg-red-600 p-3 text-center text-sm font-medium text-white">
+          This event has been cancelled.
+        </p>
+      )}
+
+      <LandingPage event={event} />
+
+      {/* The form is always at the bottom of the page (D14). */}
+      <section id="register" className="mx-auto max-w-xl px-4 py-10">
+        <h2 className="mb-4 text-2xl font-bold text-gray-800">Register</h2>
+        <RegistrationBox event={event} registration={registration} />
+      </section>
+    </main>
+  );
+}
+
+export default PublicEventPage;

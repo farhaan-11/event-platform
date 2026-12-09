@@ -6,6 +6,7 @@ import SignupPage from "./pages/SignupPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import EventSetupPage from "./pages/EventSetupPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
+import PublicEventPage from "./pages/PublicEventPage.jsx";
 
 // Every page of the app is listed here: URL path → page component.
 // A route without a path (GuestRoute, ProtectedRoute) only wraps its children.
@@ -32,6 +33,9 @@ export const router = createBrowserRouter([
       { path: "/events/:id/setup", element: <EventSetupPage /> },
     ],
   },
+
+  // Public: anyone can open these, logged in or not (PDF M7).
+  { path: "/event/:slug", element: <PublicEventPage /> },
 
   { path: "*", element: <NotFoundPage /> },
 ]);
