@@ -235,7 +235,14 @@ function EventSetupPage() {
 
   return (
     <main className="mx-auto max-w-4xl p-4 sm:p-8">
-      <div className="mb-2">{dashboardLink}</div>
+      <div className="mb-2 flex gap-4">
+        {dashboardLink}
+        {isEventSaved && (
+          <Link to={`/events/${eventId}/manage`} className="text-sm font-medium text-indigo-600 hover:underline">
+            Manage participants
+          </Link>
+        )}
+      </div>
 
       <header className="mb-6 flex items-start justify-between gap-4">
         <div className="min-w-0">

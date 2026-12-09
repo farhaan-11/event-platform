@@ -54,3 +54,14 @@ export function formatTime(isoDate) {
     minute: "2-digit",
   });
 }
+
+// "2026-12-20T04:30:00.000Z" → "20 Dec 2026, 10:00 am" (in the user's time zone).
+export function formatDateTime(isoDate) {
+  return new Date(isoDate).toLocaleString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}

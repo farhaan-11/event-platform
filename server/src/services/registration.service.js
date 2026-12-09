@@ -356,15 +356,17 @@ export async function listRegistrations(eventId, organizationId, query) {
   const filter = buildRegistrationFilter(event, query);
   const skipCount = (query.page - 1) * query.limit;
 
-  const total = await Registration.countDocuments(filter);
-
   // _id breaks ties, so two registrations in the same millisecond never swap pages.
-  const registrations = await Registration.find(filter)
+  const pageQuery = Registration.find(filter)
     .sort({ createdAt: -1, _id: -1 })
     .skip(skipCount)
     .limit(query.limit)
     .select("registrationCode name email phone ticketCategoryName createdAt")
     .lean();
+  const countQuery = Registration.countDocuments(filter);
+
+  // The two queries do not need each other, so we run them at the same time (one wait, not two).
+  const [registrations, total] = await Promise.all([pageQuery, countQuery]);
 
   const items = [];
   for (const registration of registrations) {

@@ -5,6 +5,7 @@ import LoginPage from "./pages/LoginPage.jsx";
 import SignupPage from "./pages/SignupPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import EventSetupPage from "./pages/EventSetupPage.jsx";
+import ManageEventPage from "./pages/ManageEventPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import PublicEventPage from "./pages/PublicEventPage.jsx";
 import ConfirmationPage from "./pages/ConfirmationPage.jsx";
@@ -32,6 +33,8 @@ export const router = createBrowserRouter([
       // One page for both: no id = new event, with id = edit a saved event.
       { path: "/events/new", element: <EventSetupPage /> },
       { path: "/events/:id/setup", element: <EventSetupPage /> },
+      // Stats + participants of one event (PDF M9).
+      { path: "/events/:id/manage", element: <ManageEventPage /> },
     ],
   },
 
