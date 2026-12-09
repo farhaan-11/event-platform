@@ -13,3 +13,8 @@ export async function registerForEvent(req, res) {
   const result = await registrationService.registerForEvent(req.params.slug, req.body);
   sendSuccess(res, result, 201);
 }
+
+export async function getConfirmation(req, res) {
+  const confirmation = await registrationService.getConfirmation(req.params.slug, req.params.code);
+  sendSuccess(res, confirmation);
+}

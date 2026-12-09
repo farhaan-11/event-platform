@@ -186,6 +186,41 @@ async function saveWithNewCode(registrationData) {
   throw new AppError(500, "Could not create a registration code. Please try again.");
 }
 
+// The data for the confirmation page (SPEC §3 Public). Anyone with the link can open it,
+// so we never send the email, phone or answers.
+export async function getConfirmation(slug, code) {
+  const event = await findVisibleEventBySlug(slug);
+
+  // Codes are always uppercase, so "reg-abc…" from a typed link still works.
+  const cleanCode = String(code).toUpperCase();
+
+  // We search inside this event only. A code from another event gives 404.
+  const registration = await Registration.findOne({
+    eventId: event._id,
+    registrationCode: cleanCode,
+  });
+  if (!registration) {
+    throw new AppError(404, "Registration not found");
+  }
+
+  return {
+    registrationCode: registration.registrationCode,
+    name: registration.name,
+    ticketCategoryName: registration.ticketCategoryName,
+    createdAt: registration.createdAt,
+    event: {
+      name: event.name,
+      slug: event.slug,
+      status: event.status,
+      startAt: event.startAt,
+      endAt: event.endAt,
+      mode: event.mode,
+      venue: event.venue,
+      onlineUrl: event.onlineUrl,
+    },
+  };
+}
+
 // The whole register flow. Returns { registrationCode }.
 export async function registerForEvent(slug, submitData) {
   // 1. Load the event (a draft gives 404) and check registration is open.

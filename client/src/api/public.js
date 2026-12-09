@@ -9,6 +9,12 @@ export async function getPublicEvent(slug) {
   return response.data.data;
 }
 
+// The confirmation page data. A code from another event gives a 404 error.
+export async function getConfirmation(slug, code) {
+  const response = await apiClient.get(`/public/events/${slug}/registrations/${code}`);
+  return response.data.data;
+}
+
 // Sends one registration. Returns the registration code, e.g. "REG-7KQ2MXPA".
 // answers = { [fieldId]: value }.
 export async function registerForEvent(slug, ticketCategoryId, answers) {
