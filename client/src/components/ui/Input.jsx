@@ -16,7 +16,7 @@ function Input({ label, id, error, className = "", ...otherProps }) {
       <input
         id={id}
         aria-invalid={Boolean(error)}
-        className={`w-full rounded-md border px-3 py-2 text-sm outline-none ${borderClass}`}
+        className={`w-full rounded-md border px-3 py-2 text-sm outline-none disabled:bg-gray-50 disabled:text-gray-500 ${borderClass}`}
         {...otherProps}
       />
       {error && <p className="mt-1 text-sm text-red-600">{error}</p>}

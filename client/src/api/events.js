@@ -33,6 +33,12 @@ export async function updateLandingPage(eventId, landingPage) {
   return response.data.data.landingPage;
 }
 
+// Saves the whole list of form fields (Step 3) and returns the saved list.
+export async function updateFormFields(eventId, formFields) {
+  const response = await apiClient.put(`/events/${eventId}/form`, { formFields });
+  return response.data.data.formFields;
+}
+
 export async function deleteEvent(eventId) {
   await apiClient.delete(`/events/${eventId}`);
 }
