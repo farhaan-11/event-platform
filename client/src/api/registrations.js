@@ -9,8 +9,8 @@ export async function getEventStats(eventId) {
 }
 
 // We send only the filters that have a value, so the URL stays short and clean.
-function buildListParams(filters, page) {
-  const params = { page: page };
+function buildFilterParams(filters) {
+  const params = {};
 
   if (filters.search) {
     params.search = filters.search;
@@ -31,7 +31,7 @@ function buildListParams(filters, page) {
 // One page of participants → { items, page, limit, total }.
 export async function getRegistrations(eventId, filters, page) {
   const response = await apiClient.get(`/events/${eventId}/registrations`, {
-    params: buildListParams(filters, page),
+    params: { ...buildFilterParams(filters), page: page },
   });
   return response.data.data;
 }
@@ -40,4 +40,44 @@ export async function getRegistrations(eventId, filters, page) {
 export async function getRegistration(eventId, registrationId) {
   const response = await apiClient.get(`/events/${eventId}/registrations/${registrationId}`);
   return response.data.data.registration;
+}
+
+// With responseType "blob", a server error arrives as a Blob too, so getErrorMessage
+// cannot read it. We turn it back into JSON here, so the real message is shown.
+async function readBlobError(error) {
+  const data = error.response?.data;
+  if (!(data instanceof Blob)) {
+    return;
+  }
+  try {
+    error.response.data = JSON.parse(await data.text());
+  } catch {
+    // Not JSON: getErrorMessage then shows its general message.
+  }
+}
+
+// Downloads the participant CSV with the current filters (no paging: every matching row).
+// We fetch it with axios instead of a plain link, so an error shows on the page
+// instead of the browser saving the error as a .csv file.
+export async function downloadRegistrationsCsv(eventId, filters, fileName) {
+  let response;
+  try {
+    response = await apiClient.get(`/events/${eventId}/registrations/export.csv`, {
+      params: buildFilterParams(filters),
+      responseType: "blob",
+    });
+  } catch (error) {
+    await readBlobError(error);
+    throw error;
+  }
+
+  // We make a temporary link to the file in memory, click it, then free the memory.
+  const fileUrl = URL.createObjectURL(response.data);
+  const link = document.createElement("a");
+  link.href = fileUrl;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(fileUrl);
 }

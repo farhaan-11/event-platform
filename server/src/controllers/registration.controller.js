@@ -21,3 +21,19 @@ export async function getRegistration(req, res) {
   );
   sendSuccess(res, { registration });
 }
+
+// A file, not JSON: the browser saves it as "<slug>-participants.csv".
+// Errors (404, 400) still go through errorHandler as normal JSON.
+export async function exportRegistrations(req, res) {
+  const { fileName, csvText } = await registrationService.exportRegistrationsCsv(
+    req.params.id,
+    req.organization._id,
+    req.validatedQuery
+  );
+
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
+  // Participant data is private, so no browser or proxy may keep a copy.
+  res.setHeader("Cache-Control", "no-store");
+  res.send(csvText);
+}

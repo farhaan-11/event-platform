@@ -4,13 +4,19 @@
 import { Router } from "express";
 import { registrationListQuerySchema } from "@app/shared";
 import { validateQuery } from "../middlewares/validate.js";
-import { listRegistrations, getRegistration } from "../controllers/registration.controller.js";
+import {
+  listRegistrations,
+  getRegistration,
+  exportRegistrations,
+} from "../controllers/registration.controller.js";
 
 // mergeParams lets us read :id (the event id) from the parent URL.
 const router = Router({ mergeParams: true });
 
 router.get("/", validateQuery(registrationListQuerySchema), listRegistrations);
-// C8.3 adds GET /export.csv here, BEFORE /:regId, or "export.csv" would be read as a regId.
+// /export.csv must stay BEFORE /:regId, or "export.csv" would be read as a regId.
+// It takes the same filters as the list; page and limit are simply not used.
+router.get("/export.csv", validateQuery(registrationListQuerySchema), exportRegistrations);
 router.get("/:regId", getRegistration);
 
 export default router;

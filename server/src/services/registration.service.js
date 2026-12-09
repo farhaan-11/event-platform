@@ -9,6 +9,7 @@ import Registration from "../models/Registration.js";
 import { AppError } from "../utils/AppError.js";
 import { getRegistrationStatus } from "../utils/registrationStatus.js";
 import { createRegistrationCode } from "../utils/registrationCode.js";
+import { buildCsv } from "../utils/csv.js";
 import { findVisibleEventBySlug } from "./public.service.js";
 import { getOwnedEvent } from "./event.service.js";
 
@@ -403,4 +404,86 @@ export async function getRegistrationDetail(eventId, organizationId, registratio
   // Each answer keeps the label and type it had when the person registered (D6).
   detail.answers = registration.answers;
   return detail;
+}
+
+// ---------------------------------------------------------------------------
+// CSV export (SPEC §3 GET /export.csv): the same filters as the list, but every row.
+
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+
+// 2026-12-09T19:37:14Z → "2026-12-10 01:07" (India time). This shape sorts correctly
+// in a spreadsheet, and the file does not depend on the computer's time zone.
+function formatIstDateTime(date) {
+  const istDate = new Date(date.getTime() + IST_OFFSET_MS);
+  const isoText = istDate.toISOString();
+  return `${isoText.slice(0, 10)} ${isoText.slice(11, 16)}`;
+}
+
+// The question columns: first the event's current form fields, in form order,
+// then fields that were removed from the form but still have old answers (D6).
+function buildQuestionColumns(formFields, registrations) {
+  const columns = [];
+  const knownFieldIds = new Set();
+
+  for (const field of formFields) {
+    const fieldId = field._id.toString();
+    columns.push({ fieldId: fieldId, header: field.label });
+    knownFieldIds.add(fieldId);
+  }
+
+  for (const registration of registrations) {
+    for (const answer of registration.answers) {
+      if (!knownFieldIds.has(answer.fieldId)) {
+        // "(removed)" tells the organizer this question is no longer on the form.
+        columns.push({ fieldId: answer.fieldId, header: `${answer.label} (removed)` });
+        knownFieldIds.add(answer.fieldId);
+      }
+    }
+  }
+
+  return columns;
+}
+
+// One registration → one CSV row, with the answers in the column order.
+function buildCsvRow(registration, questionColumns) {
+  const answerByFieldId = new Map();
+  for (const answer of registration.answers) {
+    answerByFieldId.set(answer.fieldId, answer.value);
+  }
+
+  const row = [
+    registration.registrationCode,
+    formatIstDateTime(registration.createdAt),
+    registration.ticketCategoryName,
+  ];
+  for (const column of questionColumns) {
+    // A question the person never saw (added later) stays an empty cell.
+    row.push(answerByFieldId.get(column.fieldId));
+  }
+  return row;
+}
+
+// Returns { fileName, csvText }. The controller only sends it.
+export async function exportRegistrationsCsv(eventId, organizationId, query) {
+  const event = await getOwnedEvent(eventId, organizationId);
+  const filter = buildRegistrationFilter(event, query);
+
+  const registrations = await Registration.find(filter).sort({ createdAt: -1, _id: -1 }).lean();
+
+  const questionColumns = buildQuestionColumns(event.formFields, registrations);
+
+  const headerRow = ["Registration Code", "Registered At (IST)", "Ticket"];
+  for (const column of questionColumns) {
+    headerRow.push(column.header);
+  }
+
+  const rows = [headerRow];
+  for (const registration of registrations) {
+    rows.push(buildCsvRow(registration, questionColumns));
+  }
+
+  return {
+    fileName: `${event.slug}-participants.csv`,
+    csvText: buildCsv(rows),
+  };
 }

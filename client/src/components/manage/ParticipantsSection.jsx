@@ -3,7 +3,8 @@
 
 import { useEffect, useState } from "react";
 import { getErrorMessage } from "../../api/client.js";
-import { getRegistrations } from "../../api/registrations.js";
+import { getRegistrations, downloadRegistrationsCsv } from "../../api/registrations.js";
+import Button from "../ui/Button.jsx";
 import EmptyState from "../ui/EmptyState.jsx";
 import ErrorMessage from "../ui/ErrorMessage.jsx";
 import Spinner from "../ui/Spinner.jsx";
@@ -16,7 +17,7 @@ const SEARCH_DELAY_MS = 400;
 
 const emptyFilters = { search: "", ticketCategoryId: "", from: "", to: "" };
 
-function ParticipantsSection({ eventId, ticketCategories }) {
+function ParticipantsSection({ eventId, eventSlug, ticketCategories }) {
   // searchText changes on every key. filters.search changes only after the user stops typing.
   const [searchText, setSearchText] = useState("");
   const [filters, setFilters] = useState(emptyFilters);
@@ -29,6 +30,9 @@ function ParticipantsSection({ eventId, ticketCategories }) {
   const [reloadCount, setReloadCount] = useState(0);
 
   const [openRegistrationId, setOpenRegistrationId] = useState(null);
+
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
 
   // A new filter starts again from page 1, or we could land on an empty page 5.
   function handleFilterChange(filterName, value) {
@@ -92,6 +96,19 @@ function ParticipantsSection({ eventId, ticketCategories }) {
     setPage(1);
   }
 
+  // The file has the same people as the table: we send the same filters (PDF M9 export).
+  async function handleExport() {
+    setIsExporting(true);
+    setExportError("");
+    try {
+      await downloadRegistrationsCsv(eventId, filters, `${eventSlug}-participants.csv`);
+    } catch (error) {
+      setExportError(getErrorMessage(error));
+    } finally {
+      setIsExporting(false);
+    }
+  }
+
   function handleRetry() {
     setReloadCount((count) => count + 1);
   }
@@ -103,7 +120,18 @@ function ParticipantsSection({ eventId, ticketCategories }) {
 
   return (
     <section>
-      <h2 className="mb-3 text-lg font-semibold text-gray-800">Participants</h2>
+      <div className="mb-3 flex items-center justify-between gap-4">
+        <h2 className="text-lg font-semibold text-gray-800">Participants</h2>
+        <Button variant="secondary" isLoading={isExporting} onClick={handleExport}>
+          Export CSV
+        </Button>
+      </div>
+
+      {exportError && (
+        <div className="mb-4">
+          <ErrorMessage message={exportError} />
+        </div>
+      )}
 
       <ParticipantFilters
         searchText={searchText}

@@ -130,7 +130,7 @@ function ManageEventPage() {
 
       <StatsCards stats={stats} />
 
-      <ParticipantsSection eventId={eventId} ticketCategories={event.ticketCategories} />
+      <ParticipantsSection eventId={eventId} eventSlug={event.slug} ticketCategories={event.ticketCategories} />
     </main>
   );
 }
