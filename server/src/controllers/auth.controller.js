@@ -24,6 +24,11 @@ export async function login(req, res) {
   sendSuccess(res, { org: organization.toPublicJSON() });
 }
 
+// requireAuth has already loaded the organization, so we only send it back.
+export function me(req, res) {
+  sendSuccess(res, { org: req.organization.toPublicJSON() });
+}
+
 export function logout(req, res) {
   clearAuthCookie(res);
   sendSuccess(res, { message: "Logged out" });
