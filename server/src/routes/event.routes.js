@@ -19,6 +19,8 @@ import {
   updateLandingPage,
   updateFormFields,
   updateTickets,
+  publishEvent,
+  unpublishEvent,
 } from "../controllers/event.controller.js";
 
 const router = Router();
@@ -34,5 +36,8 @@ router.delete("/:id", deleteEvent);
 router.put("/:id/landing-page", validateBody(landingPageSchema), updateLandingPage);
 router.put("/:id/form", validateBody(formFieldsSchema), updateFormFields);
 router.put("/:id/tickets", validateBody(ticketsSchema), updateTickets);
+// No body for these two: the server decides everything.
+router.post("/:id/publish", publishEvent);
+router.post("/:id/unpublish", unpublishEvent);
 
 export default router;

@@ -9,18 +9,21 @@ import {
   updateLandingPage,
   updateFormFields,
   updateTickets,
+  publishEvent,
+  unpublishEvent,
   deleteEvent,
 } from "../api/events.js";
 import EventDetailsForm, { newEventValues, savedEventValues } from "../components/EventDetailsForm.jsx";
 import LandingPageEditor from "../components/landing-editor/LandingPageEditor.jsx";
 import FormBuilder from "../components/form-builder/FormBuilder.jsx";
 import TicketsForm from "../components/tickets/TicketsForm.jsx";
+import PublishPanel from "../components/publish/PublishPanel.jsx";
 import Button from "../components/ui/Button.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import ErrorMessage from "../components/ui/ErrorMessage.jsx";
 import Spinner from "../components/ui/Spinner.jsx";
 
-// The setup steps, in the PDF demo order (D17). Step 5 gets built in the next chunk.
+// The setup steps, in the PDF demo order (D17).
 const setupSteps = [
   { key: "details", label: "1. Details" },
   { key: "landing-page", label: "2. Landing page" },
@@ -167,6 +170,17 @@ function EventSetupPage() {
     return savedEvent;
   }
 
+  // Both send back the whole event, so the status on top updates too.
+  async function handlePublish() {
+    const publishedEvent = await publishEvent(eventId);
+    setEvent(publishedEvent);
+  }
+
+  async function handleUnpublish() {
+    const draftEvent = await unpublishEvent(eventId);
+    setEvent(draftEvent);
+  }
+
   async function handleDelete() {
     const isSure = window.confirm(`Delete "${event.name}"? This cannot be undone.`);
     if (!isSure) {
@@ -280,8 +294,13 @@ function EventSetupPage() {
         <TicketsForm key={event._id} event={event} onSave={handleTicketsSave} />
       )}
 
-      {activeStep === "publish" && (
-        <EmptyState title="Coming next" message="This step is being built in the next part." />
+      {activeStep === "publish" && isEventSaved && (
+        <PublishPanel
+          key={event._id}
+          event={event}
+          onPublish={handlePublish}
+          onUnpublish={handleUnpublish}
+        />
       )}
     </main>
   );

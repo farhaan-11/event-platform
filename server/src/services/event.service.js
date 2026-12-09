@@ -120,6 +120,18 @@ export async function createEvent(organizationId, details) {
   throw new AppError(409, "Could not create the event right now, please try again");
 }
 
+// Step 1 can only change the event dates, so only the "registration ends before
+// the event ends" check can break here. We show it on endAt, the field on this form.
+function checkPublishedEventDates(event) {
+  const problems = getPublishProblems(event);
+
+  if (problems.registrationEndAt) {
+    throw new AppError(400, "Please fix the highlighted fields", {
+      endAt: "Registration closes after this time. Change the registration end in Step 4 first.",
+    });
+  }
+}
+
 // changes is already checked by eventUpdateSchema: only Step 1 fields, all optional.
 export async function updateEvent(eventId, organizationId, changes) {
   const event = await getOwnedEvent(eventId, organizationId);
@@ -131,6 +143,13 @@ export async function updateEvent(eventId, organizationId, changes) {
   // We copy only the fields that were sent. save() then writes only the changed fields,
   // and the model checks the whole event again (e.g. a new startAt against the old endAt).
   event.set(changes);
+
+  // A published event must stay valid (D18). Moving the event end before the
+  // registration end would leave registration open after the event is over.
+  if (event.status === EVENT_STATUS.PUBLISHED) {
+    checkPublishedEventDates(event);
+  }
+
   await event.save();
 
   return event;
@@ -362,6 +381,82 @@ export async function updateTickets(eventId, organizationId, ticketData) {
   }
 
   throw new AppError(409, "Many people are registering right now. Please try saving again.");
+}
+
+// The publish checks (D18). Returns { field: message } for every problem,
+// so the organizer sees the whole list at once. An empty object means "ready".
+export function getPublishProblems(event) {
+  const problems = {};
+
+  if (event.ticketCategories.length === 0) {
+    problems.ticketCategories = "Add at least 1 ticket category (Step 4)";
+  }
+
+  const hasStart = Boolean(event.registrationStartAt);
+  const hasEnd = Boolean(event.registrationEndAt);
+
+  if (!hasStart) {
+    problems.registrationStartAt = "Set when registration opens (Step 4)";
+  }
+  if (!hasEnd) {
+    problems.registrationEndAt = "Set when registration closes (Step 4)";
+  }
+
+  // We compare the dates only when both are set.
+  if (hasStart && hasEnd && event.registrationStartAt >= event.registrationEndAt) {
+    problems.registrationEndAt = "Registration must close after it opens (Step 4)";
+  }
+
+  if (hasEnd && event.registrationEndAt > event.endAt) {
+    problems.registrationEndAt = "Registration must close before the event ends (Step 4)";
+  }
+
+  return problems;
+}
+
+// Moves the event from oldStatus to newStatus in one conditional update.
+// If two clicks race, only the first one matches; the second gets a 409.
+async function changeStatus(event, organizationId, oldStatus, newStatus, actionName) {
+  if (event.status !== oldStatus) {
+    throw new AppError(409, `Cannot ${actionName} when status is ${event.status}`);
+  }
+
+  const result = await Event.updateOne(
+    { _id: event._id, organizationId: organizationId, status: oldStatus },
+    { $set: { status: newStatus } }
+  );
+
+  if (result.matchedCount === 0) {
+    // The status changed between our read and our write (e.g. a second tab).
+    const freshEvent = await getOwnedEvent(event._id, organizationId);
+    throw new AppError(409, `Cannot ${actionName} when status is ${freshEvent.status}`);
+  }
+
+  return getOwnedEvent(event._id, organizationId);
+}
+
+// draft → published, only if every publish check passes.
+export async function publishEvent(eventId, organizationId) {
+  const event = await getOwnedEvent(eventId, organizationId);
+
+  // We check the status first, so a cancelled event says "cancelled", not "add tickets".
+  if (event.status !== EVENT_STATUS.DRAFT) {
+    throw new AppError(409, `Cannot publish when status is ${event.status}`);
+  }
+
+  const problems = getPublishProblems(event);
+  if (Object.keys(problems).length > 0) {
+    throw new AppError(400, "This event is not ready to publish yet", problems);
+  }
+
+  return changeStatus(event, organizationId, EVENT_STATUS.DRAFT, EVENT_STATUS.PUBLISHED, "publish");
+}
+
+// published → draft. The public page then returns 404 (DESIGN §3).
+export async function unpublishEvent(eventId, organizationId) {
+  const event = await getOwnedEvent(eventId, organizationId);
+
+  return changeStatus(event, organizationId, EVENT_STATUS.PUBLISHED, EVENT_STATUS.DRAFT, "unpublish");
 }
 
 // An event with registrations cannot be deleted, only cancelled (A3).

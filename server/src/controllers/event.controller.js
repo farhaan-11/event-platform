@@ -47,6 +47,16 @@ export async function updateTickets(req, res) {
   sendSuccess(res, { event });
 }
 
+export async function publishEvent(req, res) {
+  const event = await eventService.publishEvent(req.params.id, req.organization._id);
+  sendSuccess(res, { event });
+}
+
+export async function unpublishEvent(req, res) {
+  const event = await eventService.unpublishEvent(req.params.id, req.organization._id);
+  sendSuccess(res, { event });
+}
+
 export async function deleteEvent(req, res) {
   await eventService.deleteEvent(req.params.id, req.organization._id);
   sendSuccess(res, { message: "Event deleted" });

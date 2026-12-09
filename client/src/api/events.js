@@ -45,6 +45,18 @@ export async function updateTickets(eventId, ticketData) {
   return response.data.data.event;
 }
 
+// draft → published. A 400 lists every failed publish check in error.fields.
+export async function publishEvent(eventId) {
+  const response = await apiClient.post(`/events/${eventId}/publish`);
+  return response.data.data.event;
+}
+
+// published → draft. Returns the updated event.
+export async function unpublishEvent(eventId) {
+  const response = await apiClient.post(`/events/${eventId}/unpublish`);
+  return response.data.data.event;
+}
+
 export async function deleteEvent(eventId) {
   await apiClient.delete(`/events/${eventId}`);
 }
