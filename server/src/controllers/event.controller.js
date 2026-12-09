@@ -33,6 +33,15 @@ export async function updateLandingPage(req, res) {
   sendSuccess(res, { landingPage });
 }
 
+export async function updateFormFields(req, res) {
+  const formFields = await eventService.updateFormFields(
+    req.params.id,
+    req.organization._id,
+    req.body.formFields
+  );
+  sendSuccess(res, { formFields });
+}
+
 export async function deleteEvent(req, res) {
   await eventService.deleteEvent(req.params.id, req.organization._id);
   sendSuccess(res, { message: "Event deleted" });

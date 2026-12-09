@@ -151,6 +151,87 @@ export async function updateLandingPage(eventId, organizationId, landingPage) {
   return event.landingPage;
 }
 
+// Builds the field we save for one sent field.
+// savedField is the matching field already in the event, or undefined for a new field.
+function buildFormField(sentField, savedField) {
+  // Full Name and Email are locked (A2): we keep the saved copy, whatever was sent.
+  if (savedField && savedField.isSystem) {
+    return savedField;
+  }
+
+  // A new field. Only the server sets key and isSystem.
+  if (!savedField) {
+    return {
+      key: null,
+      label: sentField.label,
+      type: sentField.type,
+      required: sentField.required,
+      options: sentField.options,
+      isSystem: false,
+    };
+  }
+
+  // A field with a key (Phone) keeps its type, because registrations copy
+  // the phone number from it. The organizer can still rename or remove it.
+  let type = sentField.type;
+  if (savedField.key) {
+    type = savedField.type;
+  }
+
+  return {
+    _id: savedField._id,
+    key: savedField.key,
+    label: sentField.label,
+    type: type,
+    required: sentField.required,
+    options: sentField.options,
+    isSystem: false,
+  };
+}
+
+// formFields is already checked by formFieldsSchema. We replace the whole list,
+// so the order the organizer chose is kept, but saved fields keep their _id (D6).
+export async function updateFormFields(eventId, organizationId, sentFields) {
+  const event = await getOwnedEvent(eventId, organizationId);
+
+  if (event.status === EVENT_STATUS.CANCELLED) {
+    throw new AppError(409, "A cancelled event cannot be edited");
+  }
+
+  // We look up saved fields by id. usedIds stops one id from being used twice.
+  const savedFieldsById = new Map();
+  for (const savedField of event.formFields) {
+    savedFieldsById.set(String(savedField._id), savedField);
+  }
+  const usedIds = new Set();
+
+  const newFields = [];
+  for (const sentField of sentFields) {
+    let savedField = savedFieldsById.get(sentField._id);
+    // An unknown id, or an id sent twice, is treated as a new field.
+    if (savedField && usedIds.has(sentField._id)) {
+      savedField = undefined;
+    }
+    if (savedField) {
+      usedIds.add(sentField._id);
+    }
+    newFields.push(buildFormField(sentField, savedField));
+  }
+
+  // We stop here if Full Name or Email is missing from the new list.
+  for (const savedField of event.formFields) {
+    const isRemoved = !usedIds.has(String(savedField._id));
+    if (savedField.isSystem && isRemoved) {
+      throw new AppError(400, `"${savedField.label}" cannot be removed from the form`);
+    }
+  }
+
+  event.formFields = newFields;
+  await event.save();
+
+  return event.formFields;
+}
+
 // An event with registrations cannot be deleted, only cancelled (A3).
 export async function deleteEvent(eventId, organizationId) {
   await getOwnedEvent(eventId, organizationId);
