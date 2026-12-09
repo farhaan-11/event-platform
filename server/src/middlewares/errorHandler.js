@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import multer from "multer";
 import { MAX_IMAGE_SIZE_MB } from "@app/shared";
 import { AppError } from "../utils/AppError.js";
@@ -36,6 +37,17 @@ export function errorHandler(error, req, res, next) {
       fields = { [error.field]: message };
     }
     sendError(res, 400, message, fields);
+    return;
+  }
+
+  // A model check failed on save, e.g. an edit sets a start time after the saved end time.
+  // We send each failed field with its message, like Zod errors.
+  if (error instanceof mongoose.Error.ValidationError) {
+    const fields = {};
+    for (const [fieldName, fieldError] of Object.entries(error.errors)) {
+      fields[fieldName] = fieldError.message;
+    }
+    sendError(res, 400, "Please fix the highlighted fields", fields);
     return;
   }
 

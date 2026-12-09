@@ -8,6 +8,7 @@ import { sendSuccess } from "./utils/response.js";
 import { notFoundHandler, errorHandler } from "./middlewares/errorHandler.js";
 import authRoutes from "./routes/auth.routes.js";
 import uploadRoutes from "./routes/upload.routes.js";
+import eventRoutes from "./routes/event.routes.js";
 
 // The folder Vite builds the React app into (npm run build).
 const clientBuildFolder = path.join(import.meta.dirname, "../../client/dist");
@@ -50,8 +51,9 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/uploads", uploadRoutes);
+app.use("/api/events", eventRoutes);
 
-// More feature routes (events …) get added here in later chunks.
+// More feature routes (public pages, dashboard …) get added here in later chunks.
 
 // Any /api path that no route matched. This stays before the React pages,
 // so a wrong API URL still gets a JSON 404 and not the HTML page.

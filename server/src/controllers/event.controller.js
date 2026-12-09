@@ -1,0 +1,30 @@
+// Controllers only handle req/res. The real work is in services/event.service.js.
+// requireAuth has set req.organization, and validateBody has cleaned req.body.
+
+import { sendSuccess } from "../utils/response.js";
+import * as eventService from "../services/event.service.js";
+
+export async function listEvents(req, res) {
+  const events = await eventService.listEvents(req.organization._id);
+  sendSuccess(res, events);
+}
+
+export async function createEvent(req, res) {
+  const event = await eventService.createEvent(req.organization._id, req.body);
+  sendSuccess(res, { event }, 201);
+}
+
+export async function getEvent(req, res) {
+  const event = await eventService.getOwnedEvent(req.params.id, req.organization._id);
+  sendSuccess(res, { event });
+}
+
+export async function updateEvent(req, res) {
+  const event = await eventService.updateEvent(req.params.id, req.organization._id, req.body);
+  sendSuccess(res, { event });
+}
+
+export async function deleteEvent(req, res) {
+  await eventService.deleteEvent(req.params.id, req.organization._id);
+  sendSuccess(res, { message: "Event deleted" });
+}
