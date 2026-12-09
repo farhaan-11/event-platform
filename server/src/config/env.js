@@ -2,8 +2,7 @@
 // Locally they come from server/.env; on Render they come from the dashboard.
 
 // We stop the server at start if any of these are missing.
-// JWT_SECRET joins this list in C2 (auth).
-const requiredNames = ["MONGODB_URI"];
+const requiredNames = ["MONGODB_URI", "JWT_SECRET"];
 
 function checkRequiredVariables() {
   const missingNames = [];
@@ -31,4 +30,5 @@ export const env = {
   port: Number(process.env.PORT) || 5000,
   appUrl: process.env.APP_URL || "http://localhost:5173",
   mongodbUri: process.env.MONGODB_URI,
+  jwtSecret: process.env.JWT_SECRET,
 };

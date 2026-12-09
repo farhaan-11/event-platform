@@ -3,7 +3,8 @@ import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import { isDatabaseConnected } from "./config/db.js";
 import { sendSuccess } from "./utils/response.js";
-import { notFoundHandler, errorHandler } from "./middleware/errorHandler.js";
+import { notFoundHandler, errorHandler } from "./middlewares/errorHandler.js";
+import authRoutes from "./routes/auth.routes.js";
 
 const app = express();
 
@@ -28,7 +29,9 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// Feature routes (auth, events …) get added here in later chunks.
+app.use("/api/auth", authRoutes);
+
+// More feature routes (events …) get added here in later chunks.
 
 // Any /api path that no route matched.
 app.use("/api", notFoundHandler);
