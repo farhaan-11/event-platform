@@ -3,7 +3,7 @@
 // Zod drops slug, status, organizationId and counters, because they are not listed here (D11).
 
 import { z } from "zod";
-import { emailField, phoneField, isWebLink } from "./common.js";
+import { emailField, phoneField, isWebLink, dateTimeField } from "./common.js";
 
 // An empty value is allowed here. Rules like "online events need a link" are checked below.
 function optionalLink(message) {
@@ -12,12 +12,6 @@ function optionalLink(message) {
     .trim()
     .max(500, "Link can be at most 500 characters")
     .refine((text) => text === "" || isWebLink(text), message);
-}
-
-// The browser joins the date and the time and sends one ISO string,
-// e.g. "2026-12-20T04:30:00.000Z" (10:00 in India).
-function dateTimeField(message) {
-  return z.iso.datetime({ offset: true, error: message });
 }
 
 function requiredText(label, maxLength) {

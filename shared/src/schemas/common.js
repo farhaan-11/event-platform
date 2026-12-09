@@ -25,6 +25,16 @@ function isValidPhone(phone) {
   return PHONE_REGEX.test(cleanPhone(phone));
 }
 
+// A MongoDB id is 24 hex characters, e.g. "65f1c2a9b4e8d1f0a2b3c4d5".
+// Lists (form fields, tickets) send it for items that already exist, so the server keeps the id.
+export const objectIdField = z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid id");
+
+// The browser joins the date and the time and sends one ISO string,
+// e.g. "2026-12-20T04:30:00.000Z" (10:00 in India).
+export function dateTimeField(message) {
+  return z.iso.datetime({ offset: true, error: message });
+}
+
 // We trim and lowercase the email, so "Test@Gmail.com " and "test@gmail.com" are the same.
 export const emailField = z
   .string({ error: "Email is required" })

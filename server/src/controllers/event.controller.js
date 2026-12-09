@@ -42,6 +42,11 @@ export async function updateFormFields(req, res) {
   sendSuccess(res, { formFields });
 }
 
+export async function updateTickets(req, res) {
+  const event = await eventService.updateTickets(req.params.id, req.organization._id, req.body);
+  sendSuccess(res, { event });
+}
+
 export async function deleteEvent(req, res) {
   await eventService.deleteEvent(req.params.id, req.organization._id);
   sendSuccess(res, { message: "Event deleted" });

@@ -6,6 +6,7 @@ import {
   eventUpdateSchema,
   landingPageSchema,
   formFieldsSchema,
+  ticketsSchema,
 } from "@app/shared";
 import { validateBody } from "../middlewares/validate.js";
 import { requireAuth } from "../middlewares/requireAuth.js";
@@ -17,6 +18,7 @@ import {
   deleteEvent,
   updateLandingPage,
   updateFormFields,
+  updateTickets,
 } from "../controllers/event.controller.js";
 
 const router = Router();
@@ -31,5 +33,6 @@ router.patch("/:id", validateBody(eventUpdateSchema), updateEvent);
 router.delete("/:id", deleteEvent);
 router.put("/:id/landing-page", validateBody(landingPageSchema), updateLandingPage);
 router.put("/:id/form", validateBody(formFieldsSchema), updateFormFields);
+router.put("/:id/tickets", validateBody(ticketsSchema), updateTickets);
 
 export default router;

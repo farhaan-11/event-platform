@@ -232,6 +232,138 @@ export async function updateFormFields(eventId, organizationId, sentFields) {
   return event.formFields;
 }
 
+// How many times we re-read and try again when a registration comes in during a ticket save.
+const MAX_TICKET_SAVE_TRIES = 3;
+
+// Builds the new ticket list from the sent one, with the D7 rules.
+// Existing categories keep their _id and their soldCount from the database.
+// Returns { categories, fieldErrors }. fieldErrors is empty when everything is fine.
+function buildTicketCategories(savedCategories, sentCategories) {
+  const savedById = new Map();
+  for (const savedCategory of savedCategories) {
+    savedById.set(String(savedCategory._id), savedCategory);
+  }
+
+  const fieldErrors = {};
+  const keptIds = new Set();
+  const categories = [];
+
+  sentCategories.forEach((sentCategory, index) => {
+    let savedCategory = savedById.get(sentCategory._id);
+    // An unknown id, or an id sent twice, is treated as a new category.
+    if (savedCategory && keptIds.has(sentCategory._id)) {
+      savedCategory = undefined;
+    }
+
+    // A new category starts with no seats sold.
+    if (!savedCategory) {
+      categories.push({ name: sentCategory.name, quantity: sentCategory.quantity, soldCount: 0 });
+      return;
+    }
+
+    keptIds.add(sentCategory._id);
+
+    // We cannot have fewer seats than people who already registered.
+    if (sentCategory.quantity < savedCategory.soldCount) {
+      fieldErrors[`ticketCategories.${index}.quantity`] =
+        `${savedCategory.soldCount} people already registered, so seats cannot be below ${savedCategory.soldCount}`;
+    }
+
+    categories.push({
+      _id: savedCategory._id,
+      name: sentCategory.name,
+      quantity: sentCategory.quantity,
+      soldCount: savedCategory.soldCount,
+    });
+  });
+
+  // A category with registrations cannot be removed: those people hold its tickets.
+  for (const savedCategory of savedCategories) {
+    const isRemoved = !keptIds.has(String(savedCategory._id));
+    if (isRemoved && savedCategory.soldCount > 0) {
+      fieldErrors.ticketCategories = `"${savedCategory.name}" has registrations, so it cannot be removed`;
+    }
+  }
+
+  return { categories, fieldErrors };
+}
+
+// Empty means "the total of all ticket seats" (D7).
+function chooseMaxRegistrations(sentMax, categories) {
+  if (sentMax) {
+    return sentMax;
+  }
+  let totalSeats = 0;
+  for (const category of categories) {
+    totalSeats = totalSeats + category.quantity;
+  }
+  return totalSeats;
+}
+
+// Checks every rule for one try. Returns the fields to $set, or throws a 400.
+function buildTicketUpdate(event, ticketData) {
+  const built = buildTicketCategories(event.ticketCategories, ticketData.ticketCategories);
+  const fieldErrors = built.fieldErrors;
+
+  const maxRegistrations = chooseMaxRegistrations(ticketData.maxRegistrations, built.categories);
+  if (maxRegistrations < event.registeredCount) {
+    fieldErrors.maxRegistrations =
+      `${event.registeredCount} people already registered, so the limit cannot be below ${event.registeredCount}`;
+  }
+
+  // Registration must close before the event is over.
+  const registrationEndAt = new Date(ticketData.registrationEndAt);
+  if (registrationEndAt > event.endAt) {
+    fieldErrors.registrationEndAt = "Registration must end before the event ends";
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    throw new AppError(400, "Please fix the highlighted fields", fieldErrors);
+  }
+
+  return {
+    ticketCategories: built.categories,
+    maxRegistrations: maxRegistrations,
+    registrationStartAt: new Date(ticketData.registrationStartAt),
+    registrationEndAt: registrationEndAt,
+  };
+}
+
+// ticketData is already checked by ticketsSchema.
+// Race safety: a registration can come in while we save. So we write only if
+// registeredCount is still the value we read. If not, we read again and retry.
+export async function updateTickets(eventId, organizationId, ticketData) {
+  for (let attempt = 1; attempt <= MAX_TICKET_SAVE_TRIES; attempt++) {
+    const event = await getOwnedEvent(eventId, organizationId);
+
+    if (event.status === EVENT_STATUS.CANCELLED) {
+      throw new AppError(409, "A cancelled event cannot be edited");
+    }
+
+    const changes = buildTicketUpdate(event, ticketData);
+
+    // Every registration adds 1 to registeredCount. If it is unchanged, no soldCount changed either,
+    // so the soldCount values we copied are still right.
+    const result = await Event.updateOne(
+      {
+        _id: event._id,
+        organizationId: organizationId,
+        registeredCount: event.registeredCount,
+        status: { $ne: EVENT_STATUS.CANCELLED },
+      },
+      { $set: changes },
+      { runValidators: true }
+    );
+
+    if (result.matchedCount === 1) {
+      return getOwnedEvent(eventId, organizationId);
+    }
+    // Someone registered (or the event changed) meanwhile. The loop reads it again.
+  }
+
+  throw new AppError(409, "Many people are registering right now. Please try saving again.");
+}
+
 // An event with registrations cannot be deleted, only cancelled (A3).
 export async function deleteEvent(eventId, organizationId) {
   await getOwnedEvent(eventId, organizationId);

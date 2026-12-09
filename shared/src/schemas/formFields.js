@@ -4,12 +4,10 @@
 
 import { z } from "zod";
 import { FIELD_TYPES, OPTION_FIELD_TYPES } from "../constants.js";
+import { objectIdField } from "./common.js";
 
 const MAX_FIELDS = 30;
 const MAX_OPTIONS = 20;
-
-// A MongoDB id is 24 hex characters, e.g. "65f1c2a9b4e8d1f0a2b3c4d5".
-const OBJECT_ID_REGEX = /^[0-9a-fA-F]{24}$/;
 
 const optionText = z
   .string({ error: "Option is required" })
@@ -20,7 +18,7 @@ const optionText = z
 // _id is sent for fields that already exist, so the server keeps the same id (D6).
 // A new field has no _id.
 const formField = z.object({
-  _id: z.string().regex(OBJECT_ID_REGEX, "Invalid field id").optional(),
+  _id: objectIdField.optional(),
   label: z
     .string({ error: "Label is required" })
     .trim()
