@@ -27,6 +27,12 @@ export async function updateEvent(eventId, details) {
   return response.data.data.event;
 }
 
+// Saves the whole landing page (Step 2) and returns the saved page.
+export async function updateLandingPage(eventId, landingPage) {
+  const response = await apiClient.put(`/events/${eventId}/landing-page`, landingPage);
+  return response.data.data.landingPage;
+}
+
 export async function deleteEvent(eventId) {
   await apiClient.delete(`/events/${eventId}`);
 }

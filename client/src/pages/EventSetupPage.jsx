@@ -2,9 +2,15 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { useAuth } from "../context/AuthContext.jsx";
 import { getErrorMessage } from "../api/client.js";
-import { getEvent, createEvent, updateEvent, deleteEvent } from "../api/events.js";
+import {
+  getEvent,
+  createEvent,
+  updateEvent,
+  updateLandingPage,
+  deleteEvent,
+} from "../api/events.js";
 import EventDetailsForm, { newEventValues, savedEventValues } from "../components/EventDetailsForm.jsx";
-import LandingPage from "../components/landing/LandingPage.jsx";
+import LandingPageEditor from "../components/landing-editor/LandingPageEditor.jsx";
 import Button from "../components/ui/Button.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import ErrorMessage from "../components/ui/ErrorMessage.jsx";
@@ -136,6 +142,13 @@ function EventSetupPage() {
     setEvent(updatedEvent);
   }
 
+  // We keep the saved page in the event too, so other steps see the new version.
+  async function handleLandingPageSave(landingPage) {
+    const savedLandingPage = await updateLandingPage(eventId, landingPage);
+    setEvent({ ...event, landingPage: savedLandingPage });
+    return savedLandingPage;
+  }
+
   async function handleDelete() {
     const isSure = window.confirm(`Delete "${event.name}"? This cannot be undone.`);
     if (!isSure) {
@@ -236,11 +249,9 @@ function EventSetupPage() {
         />
       )}
 
-      {/* For now Step 2 only shows the saved page. The editor comes in C4.3. */}
+      {/* Leaving this step drops unsaved edits: the editor starts again from the saved page. */}
       {activeStep === "landing-page" && isEventSaved && (
-        <div className="overflow-hidden rounded-lg border border-gray-200">
-          <LandingPage event={event} />
-        </div>
+        <LandingPageEditor key={event._id} event={event} onSave={handleLandingPageSave} />
       )}
 
       {activeStep !== "details" && activeStep !== "landing-page" && (
