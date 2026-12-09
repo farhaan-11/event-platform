@@ -4,6 +4,16 @@
 import { z } from "zod";
 import { PHONE_REGEX } from "../constants.js";
 
+// We accept only http and https links, so a link like "javascript:..." can never be saved.
+export function isWebLink(text) {
+  try {
+    const url = new URL(text);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 // We remove spaces and dashes, so "98765 43210" and "+91-98765-43210" are accepted.
 export function cleanPhone(phone) {
   const withoutSpaces = phone.replace(/\s/g, "");

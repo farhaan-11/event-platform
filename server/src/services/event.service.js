@@ -136,6 +136,21 @@ export async function updateEvent(eventId, organizationId, changes) {
   return event;
 }
 
+// landingPage is already checked by landingPageSchema. We replace the whole page,
+// so the section order the organizer chose is kept exactly (D21).
+export async function updateLandingPage(eventId, organizationId, landingPage) {
+  const event = await getOwnedEvent(eventId, organizationId);
+
+  if (event.status === EVENT_STATUS.CANCELLED) {
+    throw new AppError(409, "A cancelled event cannot be edited");
+  }
+
+  event.landingPage = landingPage;
+  await event.save();
+
+  return event.landingPage;
+}
+
 // An event with registrations cannot be deleted, only cancelled (A3).
 export async function deleteEvent(eventId, organizationId) {
   await getOwnedEvent(eventId, organizationId);

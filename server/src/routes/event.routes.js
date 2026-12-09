@@ -1,7 +1,7 @@
 // URLs under /api/events (SPEC §3 Events). Every one needs a logged-in organization.
 
 import { Router } from "express";
-import { eventDetailsSchema, eventUpdateSchema } from "@app/shared";
+import { eventDetailsSchema, eventUpdateSchema, landingPageSchema } from "@app/shared";
 import { validateBody } from "../middlewares/validate.js";
 import { requireAuth } from "../middlewares/requireAuth.js";
 import {
@@ -10,6 +10,7 @@ import {
   getEvent,
   updateEvent,
   deleteEvent,
+  updateLandingPage,
 } from "../controllers/event.controller.js";
 
 const router = Router();
@@ -22,5 +23,6 @@ router.post("/", validateBody(eventDetailsSchema), createEvent);
 router.get("/:id", getEvent);
 router.patch("/:id", validateBody(eventUpdateSchema), updateEvent);
 router.delete("/:id", deleteEvent);
+router.put("/:id/landing-page", validateBody(landingPageSchema), updateLandingPage);
 
 export default router;

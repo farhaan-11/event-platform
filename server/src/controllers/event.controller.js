@@ -24,6 +24,15 @@ export async function updateEvent(req, res) {
   sendSuccess(res, { event });
 }
 
+export async function updateLandingPage(req, res) {
+  const landingPage = await eventService.updateLandingPage(
+    req.params.id,
+    req.organization._id,
+    req.body
+  );
+  sendSuccess(res, { landingPage });
+}
+
 export async function deleteEvent(req, res) {
   await eventService.deleteEvent(req.params.id, req.organization._id);
   sendSuccess(res, { message: "Event deleted" });

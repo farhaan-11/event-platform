@@ -3,17 +3,7 @@
 // Zod drops slug, status, organizationId and counters, because they are not listed here (D11).
 
 import { z } from "zod";
-import { emailField, phoneField } from "./common.js";
-
-// We accept only http and https links, so a link like "javascript:..." can never be saved.
-function isWebLink(text) {
-  try {
-    const url = new URL(text);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
+import { emailField, phoneField, isWebLink } from "./common.js";
 
 // An empty value is allowed here. Rules like "online events need a link" are checked below.
 function optionalLink(message) {
