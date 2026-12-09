@@ -1,4 +1,6 @@
-// Rules and constants that both the client and the server use.
-// We fill this file in C1.5 (constants) and later chunks (Zod schemas).
+// Everything the client and the server import from "@app/shared".
+// Zod schemas and validateAnswers get added here in later chunks.
 
 export const APP_NAME = "Event Platform";
+
+export * from "./constants.js";
