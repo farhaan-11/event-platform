@@ -8,17 +8,19 @@ import {
   updateEvent,
   updateLandingPage,
   updateFormFields,
+  updateTickets,
   deleteEvent,
 } from "../api/events.js";
 import EventDetailsForm, { newEventValues, savedEventValues } from "../components/EventDetailsForm.jsx";
 import LandingPageEditor from "../components/landing-editor/LandingPageEditor.jsx";
 import FormBuilder from "../components/form-builder/FormBuilder.jsx";
+import TicketsForm from "../components/tickets/TicketsForm.jsx";
 import Button from "../components/ui/Button.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import ErrorMessage from "../components/ui/ErrorMessage.jsx";
 import Spinner from "../components/ui/Spinner.jsx";
 
-// The setup steps, in the PDF demo order (D17). Steps 4-5 get built in the next chunks.
+// The setup steps, in the PDF demo order (D17). Step 5 gets built in the next chunk.
 const setupSteps = [
   { key: "details", label: "1. Details" },
   { key: "landing-page", label: "2. Landing page" },
@@ -158,6 +160,13 @@ function EventSetupPage() {
     return savedFields;
   }
 
+  // The server sends back the whole event, so we keep it as it is.
+  async function handleTicketsSave(ticketData) {
+    const savedEvent = await updateTickets(eventId, ticketData);
+    setEvent(savedEvent);
+    return savedEvent;
+  }
+
   async function handleDelete() {
     const isSure = window.confirm(`Delete "${event.name}"? This cannot be undone.`);
     if (!isSure) {
@@ -267,7 +276,11 @@ function EventSetupPage() {
         <FormBuilder key={event._id} event={event} onSave={handleFormSave} />
       )}
 
-      {(activeStep === "tickets" || activeStep === "publish") && (
+      {activeStep === "tickets" && isEventSaved && (
+        <TicketsForm key={event._id} event={event} onSave={handleTicketsSave} />
+      )}
+
+      {activeStep === "publish" && (
         <EmptyState title="Coming next" message="This step is being built in the next part." />
       )}
     </main>

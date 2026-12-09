@@ -39,6 +39,12 @@ export async function updateFormFields(eventId, formFields) {
   return response.data.data.formFields;
 }
 
+// Saves tickets, the event limit and registration dates (Step 4). Returns the whole event.
+export async function updateTickets(eventId, ticketData) {
+  const response = await apiClient.put(`/events/${eventId}/tickets`, ticketData);
+  return response.data.data.event;
+}
+
 export async function deleteEvent(eventId) {
   await apiClient.delete(`/events/${eventId}`);
 }
