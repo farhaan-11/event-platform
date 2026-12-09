@@ -1,0 +1,22 @@
+# Notes and planning docs stay on our machine. Only README.md goes to GitHub.
+*.md
+!README.md
+docs/
+
+# The assignment PDF is the company's file, so we do not publish it.
+*.pdf
+
+# Secrets live only in .env. We commit .env.example instead.
+.env
+.env.*
+!.env.example
+
+# Installed packages and build output can be recreated any time.
+node_modules/
+dist/
+
+# Local tool settings and logs.
+.claude/
+*.log
+.DS_Store
+Thumbs.db
