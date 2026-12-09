@@ -7,6 +7,7 @@ import Event from "../models/Event.js";
 import { AppError } from "../utils/AppError.js";
 import { slugify } from "../utils/slugify.js";
 import { defaultFormFields, defaultLandingPage } from "../utils/eventDefaults.js";
+import { getEventRemaining, getTicketRemaining } from "../utils/registrationStatus.js";
 
 // MongoDB's error code when a unique index stops a duplicate.
 const DUPLICATE_KEY_CODE = 11000;
@@ -474,4 +475,30 @@ export async function deleteEvent(eventId, organizationId) {
   if (result.deletedCount === 0) {
     throw new AppError(409, "This event has registrations, so it cannot be deleted. Cancel it instead.");
   }
+}
+
+// Per-event numbers for the manage page (PDF M9, SPEC §3 GET /:id/stats).
+// We read the counters on the event: only seat booking and its rollback change them,
+// so they always match the registrations and we need no extra counting query.
+export async function getEventStats(eventId, organizationId) {
+  const event = await getOwnedEvent(eventId, organizationId);
+
+  const byCategory = [];
+  for (const ticket of event.ticketCategories) {
+    byCategory.push({
+      id: ticket._id.toString(),
+      name: ticket.name,
+      quantity: ticket.quantity,
+      soldCount: ticket.soldCount,
+      // Seats that can really still be sold: never more than the event has left.
+      remaining: getTicketRemaining(event, ticket),
+    });
+  }
+
+  return {
+    totalRegistrations: event.registeredCount,
+    maxRegistrations: event.maxRegistrations,
+    seatsRemaining: getEventRemaining(event),
+    byCategory: byCategory,
+  };
 }

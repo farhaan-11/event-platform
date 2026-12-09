@@ -21,7 +21,9 @@ import {
   updateTickets,
   publishEvent,
   unpublishEvent,
+  getEventStats,
 } from "../controllers/event.controller.js";
+import registrationRoutes from "./registration.routes.js";
 
 const router = Router();
 
@@ -39,5 +41,8 @@ router.put("/:id/tickets", validateBody(ticketsSchema), updateTickets);
 // No body for these two: the server decides everything.
 router.post("/:id/publish", publishEvent);
 router.post("/:id/unpublish", unpublishEvent);
+router.get("/:id/stats", getEventStats);
+// The participant list and details live in their own file.
+router.use("/:id/registrations", registrationRoutes);
 
 export default router;

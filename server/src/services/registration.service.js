@@ -3,13 +3,14 @@
 // → book a seat → save → give the seat back if the save fails.
 
 import mongoose from "mongoose";
-import { CLOSED_REASONS, EVENT_STATUS, validateAnswers } from "@app/shared";
+import { CLOSED_REASONS, EVENT_STATUS, cleanPhone, validateAnswers } from "@app/shared";
 import Event from "../models/Event.js";
 import Registration from "../models/Registration.js";
 import { AppError } from "../utils/AppError.js";
 import { getRegistrationStatus } from "../utils/registrationStatus.js";
 import { createRegistrationCode } from "../utils/registrationCode.js";
 import { findVisibleEventBySlug } from "./public.service.js";
+import { getOwnedEvent } from "./event.service.js";
 
 const DUPLICATE_KEY_CODE = 11000;
 const MAX_CODE_TRIES = 3;
@@ -270,4 +271,134 @@ export async function registerForEvent(slug, submitData) {
     }
     throw error;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Organizer side: the participant list and one participant's details (SPEC §3 Registrations).
+// Every query starts from getOwnedEvent, so another org's event gives 404.
+
+// India has no daylight saving, so IST is always UTC + 5:30.
+const IST_OFFSET = "+05:30";
+
+// "2026-12-10" → 10 Dec 00:00 in India (= 9 Dec 18:30 UTC).
+function getIstDayStart(dateText) {
+  return new Date(`${dateText}T00:00:00.000${IST_OFFSET}`);
+}
+
+// "2026-12-10" → 10 Dec 23:59:59.999 in India.
+function getIstDayEnd(dateText) {
+  return new Date(`${dateText}T23:59:59.999${IST_OFFSET}`);
+}
+
+// We put a backslash before characters like . ( * so a search for "a.b" finds the
+// text "a.b" and is not read as a regex pattern.
+function escapeRegex(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// The search box matches name OR email OR phone ("contains", any case).
+function buildSearchConditions(search) {
+  const nameOrEmailPattern = new RegExp(escapeRegex(search), "i");
+  const conditions = [{ name: nameOrEmailPattern }, { email: nameOrEmailPattern }];
+
+  // Phones are saved without spaces and dashes, so we clean the search the same way.
+  // Example: "98765 43210" still finds "9876543210".
+  const phoneSearch = cleanPhone(search);
+  if (phoneSearch.length > 0) {
+    conditions.push({ phone: new RegExp(escapeRegex(phoneSearch), "i") });
+  }
+
+  return conditions;
+}
+
+// Turns the checked query (search, ticket, dates) into a MongoDB filter.
+// The CSV export (C8.3) uses this same filter, so the list and the file always match.
+export function buildRegistrationFilter(event, query) {
+  const filter = { eventId: event._id, organizationId: event.organizationId };
+
+  if (query.search) {
+    filter.$or = buildSearchConditions(query.search);
+  }
+
+  if (query.ticketCategoryId) {
+    filter.ticketCategoryId = query.ticketCategoryId;
+  }
+
+  if (query.from || query.to) {
+    filter.createdAt = {};
+    if (query.from) {
+      filter.createdAt.$gte = getIstDayStart(query.from);
+    }
+    if (query.to) {
+      filter.createdAt.$lte = getIstDayEnd(query.to);
+    }
+  }
+
+  return filter;
+}
+
+// One row of the participant table (SPEC §3).
+function toRegistrationRow(registration) {
+  return {
+    id: registration._id.toString(),
+    registrationCode: registration.registrationCode,
+    name: registration.name,
+    email: registration.email,
+    phone: registration.phone,
+    ticketCategoryName: registration.ticketCategoryName,
+    createdAt: registration.createdAt,
+  };
+}
+
+// One page of participants, newest first → { items, page, limit, total }.
+export async function listRegistrations(eventId, organizationId, query) {
+  const event = await getOwnedEvent(eventId, organizationId);
+  const filter = buildRegistrationFilter(event, query);
+  const skipCount = (query.page - 1) * query.limit;
+
+  const total = await Registration.countDocuments(filter);
+
+  // _id breaks ties, so two registrations in the same millisecond never swap pages.
+  const registrations = await Registration.find(filter)
+    .sort({ createdAt: -1, _id: -1 })
+    .skip(skipCount)
+    .limit(query.limit)
+    .select("registrationCode name email phone ticketCategoryName createdAt")
+    .lean();
+
+  const items = [];
+  for (const registration of registrations) {
+    items.push(toRegistrationRow(registration));
+  }
+
+  return { items: items, page: query.page, limit: query.limit, total: total };
+}
+
+function throwRegistrationNotFound() {
+  throw new AppError(404, "Registration not found");
+}
+
+// One participant with all their answers. It must belong to this event AND this org.
+export async function getRegistrationDetail(eventId, organizationId, registrationId) {
+  const event = await getOwnedEvent(eventId, organizationId);
+
+  if (!mongoose.isValidObjectId(registrationId)) {
+    throwRegistrationNotFound();
+  }
+
+  const registration = await Registration.findOne({
+    _id: registrationId,
+    eventId: event._id,
+    organizationId: event.organizationId,
+  }).lean();
+
+  if (!registration) {
+    throwRegistrationNotFound();
+  }
+
+  const detail = toRegistrationRow(registration);
+  detail.ticketCategoryId = registration.ticketCategoryId.toString();
+  // Each answer keeps the label and type it had when the person registered (D6).
+  detail.answers = registration.answers;
+  return detail;
 }
