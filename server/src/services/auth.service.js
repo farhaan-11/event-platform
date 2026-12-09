@@ -3,6 +3,7 @@
 import Organization from "../models/Organization.js";
 import { AppError } from "../utils/AppError.js";
 import { hashPassword, verifyPassword } from "../utils/password.js";
+import { uploadImage } from "./upload.service.js";
 
 const INVALID_LOGIN_MESSAGE = "Invalid email or password";
 const EMAIL_TAKEN_MESSAGE = "An account with this email already exists";
@@ -18,12 +19,18 @@ function throwEmailTaken() {
   throw new AppError(409, EMAIL_TAKEN_MESSAGE, { email: EMAIL_TAKEN_MESSAGE });
 }
 
-// data is already checked and cleaned by signupSchema.
-export async function signupOrganization(data) {
+// data is already checked and cleaned by signupSchema. logoFile is optional.
+export async function signupOrganization(data, logoFile) {
   // We check first, so the user gets a clear message in the normal case.
   const existingOrganization = await Organization.exists({ email: data.email });
   if (existingOrganization) {
     throwEmailTaken();
+  }
+
+  // We upload the logo only after the email check, so a duplicate signup uploads nothing.
+  let logoUrl = "";
+  if (logoFile) {
+    logoUrl = await uploadImage(logoFile);
   }
 
   const passwordHash = await hashPassword(data.password);
@@ -35,6 +42,7 @@ export async function signupOrganization(data) {
       email: data.email,
       phone: data.phone,
       description: data.description,
+      logoUrl: logoUrl,
       passwordHash: passwordHash,
     });
     return organization;

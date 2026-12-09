@@ -6,7 +6,8 @@ import { signupOrganization, loginOrganization } from "../services/auth.service.
 import { createToken, setAuthCookie, clearAuthCookie } from "../utils/token.js";
 
 export async function signup(req, res) {
-  const organization = await signupOrganization(req.body);
+  // req.file is the logo, or undefined if the user did not choose one.
+  const organization = await signupOrganization(req.body, req.file);
 
   // We log the new organization in straight away.
   const token = createToken(organization._id);

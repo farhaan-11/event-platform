@@ -51,6 +51,11 @@ export const CLOSED_REASONS = Object.freeze({
   SOLD_OUT: "sold_out",
 });
 
+// Image uploads (logo, banners …): the browser checks these first, the server checks them again.
+export const ALLOWED_IMAGE_TYPES = Object.freeze(["image/jpeg", "image/png", "image/webp"]);
+export const MAX_IMAGE_SIZE_MB = 5;
+export const MAX_IMAGE_SIZE_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024;
+
 // Phone check: an optional "+" then 10 to 15 digits.
 // Remove spaces and dashes before testing.
 // Never add the "g" flag: it makes .test() give different results on repeat calls.

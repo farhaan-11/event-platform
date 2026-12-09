@@ -28,9 +28,18 @@ function DashboardPage() {
   return (
     <main className="mx-auto max-w-4xl p-8">
       <header className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-800">{organization.name}</h1>
-          <p className="text-sm text-gray-500">{organization.email}</p>
+        <div className="flex items-center gap-4">
+          {organization.logoUrl && (
+            <img
+              src={organization.logoUrl}
+              alt={`${organization.name} logo`}
+              className="h-12 w-12 rounded-md border object-cover"
+            />
+          )}
+          <div>
+            <h1 className="text-2xl font-bold text-gray-800">{organization.name}</h1>
+            <p className="text-sm text-gray-500">{organization.email}</p>
+          </div>
         </div>
         <Button variant="secondary" isLoading={isLoggingOut} onClick={handleLogout}>
           Log out

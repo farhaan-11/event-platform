@@ -5,6 +5,7 @@ import { isDatabaseConnected } from "./config/db.js";
 import { sendSuccess } from "./utils/response.js";
 import { notFoundHandler, errorHandler } from "./middlewares/errorHandler.js";
 import authRoutes from "./routes/auth.routes.js";
+import uploadRoutes from "./routes/upload.routes.js";
 
 const app = express();
 
@@ -30,6 +31,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/uploads", uploadRoutes);
 
 // More feature routes (events …) get added here in later chunks.
 

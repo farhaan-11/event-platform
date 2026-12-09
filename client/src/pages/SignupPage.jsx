@@ -5,8 +5,10 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { getErrorMessage, getServerFieldErrors } from "../api/client.js";
 import Input from "../components/ui/Input.jsx";
 import Textarea from "../components/ui/Textarea.jsx";
+import ImageInput from "../components/ui/ImageInput.jsx";
 import Button from "../components/ui/Button.jsx";
 import ErrorMessage from "../components/ui/ErrorMessage.jsx";
+import { getImageFileError } from "../utils/imageFile.js";
 
 const emptyValues = {
   name: "",
@@ -16,9 +18,25 @@ const emptyValues = {
   description: "",
 };
 
+// The server reads signup as a multipart form, because it can carry the logo file.
+function buildSignupFormData(cleanValues, logoFile) {
+  const formData = new FormData();
+
+  for (const fieldName of Object.keys(cleanValues)) {
+    formData.append(fieldName, cleanValues[fieldName]);
+  }
+
+  if (logoFile) {
+    formData.append("logo", logoFile);
+  }
+
+  return formData;
+}
+
 function SignupPage() {
   const { signup } = useAuth();
   const [values, setValues] = useState(emptyValues);
+  const [logoFile, setLogoFile] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -27,6 +45,28 @@ function SignupPage() {
   function handleChange(event) {
     const { name, value } = event.target;
     setValues({ ...values, [name]: value });
+  }
+
+  // We check the logo as soon as it is chosen, so a wrong file is never kept.
+  function handleLogoChange(file) {
+    const otherErrors = { ...fieldErrors };
+    delete otherErrors.logo;
+
+    if (!file) {
+      setLogoFile(null);
+      setFieldErrors(otherErrors);
+      return;
+    }
+
+    const logoError = getImageFileError(file);
+    if (logoError) {
+      setLogoFile(null);
+      setFieldErrors({ ...otherErrors, logo: logoError });
+      return;
+    }
+
+    setLogoFile(file);
+    setFieldErrors(otherErrors);
   }
 
   async function handleSubmit(event) {
@@ -43,9 +83,9 @@ function SignupPage() {
 
     setIsSubmitting(true);
     try {
-      // We send Zod's clean data (trimmed, phone without spaces).
+      // We send Zod's clean data (trimmed, phone without spaces) and the logo.
       // On success GuestRoute sees the organization and moves us to the dashboard.
-      await signup(result.data);
+      await signup(buildSignupFormData(result.data, logoFile));
     } catch (error) {
       const serverFieldErrors = getServerFieldErrors(error);
       if (serverFieldErrors) {
@@ -105,6 +145,14 @@ function SignupPage() {
           value={values.password}
           onChange={handleChange}
           error={fieldErrors.password}
+        />
+        <ImageInput
+          label="Logo (optional)"
+          id="logo"
+          file={logoFile}
+          onFileChange={handleLogoChange}
+          error={fieldErrors.logo}
+          hint="JPG, PNG or WEBP, up to 5 MB"
         />
         <Textarea
           label="Description (optional)"
