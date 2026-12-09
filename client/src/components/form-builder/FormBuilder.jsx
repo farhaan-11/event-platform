@@ -7,12 +7,27 @@ import { getErrorMessage, getServerFieldErrors } from "../../api/client.js";
 import Button from "../ui/Button.jsx";
 import ErrorMessage from "../ui/ErrorMessage.jsx";
 import FormFieldRow from "./FormFieldRow.jsx";
+import DynamicForm from "../registration/DynamicForm.jsx";
 
 // The same limit as the Zod schema.
 const MAX_FIELDS = 30;
 
 // A new field has no _id. The server gives it one on Save.
 const emptyField = { label: "", type: "text", required: false, options: [], key: null, isSystem: false };
+
+// A new field has no _id until Save, but DynamicForm stores answers by id.
+// So in the preview we give it a short-lived id like "new-3".
+function getPreviewFields(fields) {
+  return fields.map((field, fieldIndex) => {
+    if (field._id) {
+      return field;
+    }
+    return { ...field, _id: `new-${fieldIndex}` };
+  });
+}
+
+// The preview only checks the answers. Nothing is sent to the server.
+async function handlePreviewSubmit() {}
 
 // onSave gets the checked fields and must return the saved fields from the server.
 // It must throw the API error if saving fails.
@@ -114,6 +129,21 @@ function FormBuilder({ event, onSave }) {
         {savedMessage && <span className="text-sm text-green-600">{savedMessage}</span>}
       </div>
       {formError && <ErrorMessage message={formError} />}
+
+      <div className="pt-4">
+        <h2 className="mb-1 font-semibold text-gray-800">Preview</h2>
+        <p className="mb-3 text-sm text-gray-500">
+          This is the form participants will see. Try it: errors show the same way.
+        </p>
+        <div className="rounded-lg border border-gray-200 p-4">
+          <DynamicForm
+            formFields={getPreviewFields(draftFields)}
+            submitLabel="Try submit"
+            onSubmit={handlePreviewSubmit}
+            successMessage="Looks good. Nothing was sent, this is only a preview."
+          />
+        </div>
+      </div>
     </div>
   );
 }
