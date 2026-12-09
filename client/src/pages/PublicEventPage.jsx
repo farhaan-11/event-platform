@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { CLOSED_REASONS } from "@app/shared";
 import { getErrorMessage } from "../api/client.js";
-import { getPublicEvent } from "../api/public.js";
+import { getPublicEvent, registerForEvent } from "../api/public.js";
 import LandingPage from "../components/landing/LandingPage.jsx";
 import DynamicForm from "../components/registration/DynamicForm.jsx";
 import TicketPicker, { seatsLeftText } from "../components/registration/TicketPicker.jsx";
@@ -46,7 +46,9 @@ function getStartingTicketId(tickets) {
 }
 
 // The registration box under the landing page: tickets + form, or the reason it is closed.
-function RegistrationBox({ event, registration }) {
+// onSeatsChanged reloads the seat numbers, e.g. after a "sold out" answer.
+function RegistrationBox({ event, registration, onSeatsChanged }) {
+  const navigate = useNavigate();
   const [selectedTicketId, setSelectedTicketId] = useState(getStartingTicketId(event.tickets));
   const [ticketError, setTicketError] = useState("");
 
@@ -55,12 +57,24 @@ function RegistrationBox({ event, registration }) {
     setTicketError("");
   }
 
-  // DynamicForm has already checked the answers. We check the ticket here.
-  // Sending the registration to the server is added in C7.3.
-  async function handleRegister() {
+  // DynamicForm has already checked the answers. We check the ticket here, then send.
+  async function handleRegister(answers) {
     if (!selectedTicketId) {
       setTicketError("Please choose a ticket");
       return;
+    }
+
+    try {
+      const registrationCode = await registerForEvent(event.slug, selectedTicketId, answers);
+      navigate(`/event/${event.slug}/confirmed/${registrationCode}`);
+    } catch (error) {
+      // 409 = sold out, closed or already registered. The seat numbers on screen may be old,
+      // so we load them again. The form keeps the visitor's answers.
+      if (error.response && error.response.status === 409) {
+        onSeatsChanged();
+      }
+      // DynamicForm shows the server's message under the button.
+      throw error;
     }
   }
 
@@ -140,6 +154,16 @@ function PublicEventPage() {
     setReloadCount((count) => count + 1);
   }
 
+  // A quiet reload of seats and status: no spinner, so the form and its answers stay on screen.
+  async function refreshSeats() {
+    try {
+      const data = await getPublicEvent(slug);
+      setPageData(data);
+    } catch {
+      // We keep the old numbers. The visitor already sees the server's error message.
+    }
+  }
+
   if (isLoading) {
     return (
       <main className="flex justify-center p-12 text-indigo-600">
@@ -180,7 +204,7 @@ function PublicEventPage() {
       {/* The form is always at the bottom of the page (D14). */}
       <section id="register" className="mx-auto max-w-xl px-4 py-10">
         <h2 className="mb-4 text-2xl font-bold text-gray-800">Register</h2>
-        <RegistrationBox event={event} registration={registration} />
+        <RegistrationBox event={event} registration={registration} onSeatsChanged={refreshSeats} />
       </section>
     </main>
   );

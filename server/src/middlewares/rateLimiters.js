@@ -1,4 +1,4 @@
-// Rate limits per IP (SPEC §0). The public register limiter joins this file in C7.
+// Rate limits per IP (SPEC §0).
 
 import { rateLimit } from "express-rate-limit";
 import { sendError } from "../utils/response.js";
@@ -11,6 +11,15 @@ function sendTooManyRequests(req, res) {
 export const authRateLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  handler: sendTooManyRequests,
+});
+
+// We allow 20 public registrations per IP in 15 minutes, so a script cannot fill every seat.
+export const registerRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
   standardHeaders: "draft-8",
   legacyHeaders: false,
   handler: sendTooManyRequests,

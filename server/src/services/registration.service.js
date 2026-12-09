@@ -1,0 +1,238 @@
+// Business logic for registrations (DESIGN §4, SPEC §3 Public POST /register).
+// The steps run in a fixed order: check open → check answers → duplicate check
+// → book a seat → save → give the seat back if the save fails.
+
+import mongoose from "mongoose";
+import { CLOSED_REASONS, EVENT_STATUS, validateAnswers } from "@app/shared";
+import Event from "../models/Event.js";
+import Registration from "../models/Registration.js";
+import { AppError } from "../utils/AppError.js";
+import { getRegistrationStatus } from "../utils/registrationStatus.js";
+import { createRegistrationCode } from "../utils/registrationCode.js";
+import { findVisibleEventBySlug } from "./public.service.js";
+
+const DUPLICATE_KEY_CODE = 11000;
+const MAX_CODE_TRIES = 3;
+
+const DUPLICATE_EMAIL_MESSAGE = "This email is already registered for this event";
+const SOLD_OUT_MESSAGE = "Sorry, the seats for this ticket just ran out. Please choose another ticket.";
+
+// The message a visitor sees when registration is not open (DESIGN §3 reasons).
+function getClosedMessage(reason) {
+  if (reason === CLOSED_REASONS.CANCELLED) {
+    return "This event has been cancelled";
+  }
+  if (reason === CLOSED_REASONS.CLOSED) {
+    return "Registrations for this event are closed";
+  }
+  if (reason === CLOSED_REASONS.NOT_STARTED) {
+    return "Registration has not opened yet";
+  }
+  if (reason === CLOSED_REASONS.ENDED) {
+    return "Registration for this event has ended";
+  }
+  if (reason === CLOSED_REASONS.SOLD_OUT) {
+    return "This event is sold out";
+  }
+  return "Registration is not open";
+}
+
+// We stop here if registration is closed for any reason.
+function checkRegistrationOpen(event) {
+  const registration = getRegistrationStatus(event, new Date());
+  if (!registration.open) {
+    throw new AppError(409, getClosedMessage(registration.reason));
+  }
+}
+
+// The chosen ticket must belong to this event.
+function findTicket(event, ticketCategoryId) {
+  for (const ticket of event.ticketCategories) {
+    if (String(ticket._id) === ticketCategoryId) {
+      return ticket;
+    }
+  }
+  throw new AppError(400, "Please fix the highlighted fields", {
+    ticketCategoryId: "Please choose a ticket from this event",
+  });
+}
+
+// Returns the clean answers, or throws a 400 with errors keyed by field id.
+function checkAnswers(event, answers) {
+  const result = validateAnswers(event.formFields, answers);
+
+  if (Object.keys(result.errors).length > 0) {
+    throw new AppError(400, "Please fix the highlighted fields", result.errors);
+  }
+  return result.values;
+}
+
+// The answer of the field with this key ("name", "email" or "phone"), or "" if there is none.
+function getAnswerByKey(event, values, key) {
+  for (const field of event.formFields) {
+    if (field.key === key) {
+      const value = values[String(field._id)];
+      if (value === undefined) {
+        return "";
+      }
+      return value;
+    }
+  }
+  return "";
+}
+
+// Each answer keeps a copy of its label and type (D6).
+function buildAnswerList(event, values) {
+  const answerList = [];
+
+  for (const field of event.formFields) {
+    const fieldId = String(field._id);
+    if (values[fieldId] === undefined) {
+      continue;
+    }
+    answerList.push({
+      fieldId: fieldId,
+      label: field.label,
+      type: field.type,
+      value: values[fieldId],
+    });
+  }
+
+  return answerList;
+}
+
+// D3: one conditional update books the seat. The filter says "only if a seat is
+// still free", and $inc adds 1 to both counters in the same step. So two people
+// can never both get the last seat, and we need no transaction.
+async function bookSeat(eventId, ticketId) {
+  const now = new Date();
+
+  // The event still has room.
+  const eventHasRoom = { $lt: ["$registeredCount", "$maxRegistrations"] };
+
+  // The chosen ticket still has room (soldCount < quantity for that ticket).
+  const ticketsWithRoom = {
+    $filter: {
+      input: "$ticketCategories",
+      as: "ticket",
+      cond: {
+        $and: [{ $eq: ["$$ticket._id", ticketId] }, { $lt: ["$$ticket.soldCount", "$$ticket.quantity"] }],
+      },
+    },
+  };
+  const ticketHasRoom = { $gt: [{ $size: ticketsWithRoom }, 0] };
+
+  const result = await Event.updateOne(
+    {
+      _id: eventId,
+      // We check "still open" again here, in case the organizer changed something
+      // after we loaded the event.
+      status: EVENT_STATUS.PUBLISHED,
+      registrationsClosed: false,
+      registrationStartAt: { $lte: now },
+      registrationEndAt: { $gte: now },
+      $expr: { $and: [eventHasRoom, ticketHasRoom] },
+    },
+    {
+      $inc: { registeredCount: 1, "ticketCategories.$[chosen].soldCount": 1 },
+    },
+    { arrayFilters: [{ "chosen._id": ticketId }] }
+  );
+
+  return result.modifiedCount === 1;
+}
+
+// D4: the save failed after booking, so we give the seat back.
+async function releaseSeat(eventId, ticketId) {
+  try {
+    await Event.updateOne(
+      { _id: eventId },
+      { $inc: { registeredCount: -1, "ticketCategories.$[chosen].soldCount": -1 } },
+      { arrayFilters: [{ "chosen._id": ticketId }] }
+    );
+  } catch (error) {
+    // We log it, so the wrong count can be fixed by hand. The visitor still gets the first error.
+    console.error("Could not give the seat back", { eventId, ticketId, error });
+  }
+}
+
+function isDuplicateError(error, fieldName) {
+  if (error.code !== DUPLICATE_KEY_CODE) {
+    return false;
+  }
+  if (!error.keyPattern) {
+    return false;
+  }
+  return Boolean(error.keyPattern[fieldName]);
+}
+
+// Saves the registration with a new code. If the code is already taken (very rare),
+// we try a new one. Any other failure goes back to the caller.
+async function saveWithNewCode(registrationData) {
+  for (let attempt = 1; attempt <= MAX_CODE_TRIES; attempt++) {
+    try {
+      const registration = await Registration.create({
+        ...registrationData,
+        registrationCode: createRegistrationCode(),
+      });
+      return registration;
+    } catch (error) {
+      if (!isDuplicateError(error, "registrationCode")) {
+        throw error;
+      }
+      // The code clashed. The loop makes a new one.
+    }
+  }
+  throw new AppError(500, "Could not create a registration code. Please try again.");
+}
+
+// The whole register flow. Returns { registrationCode }.
+export async function registerForEvent(slug, submitData) {
+  // 1. Load the event (a draft gives 404) and check registration is open.
+  const event = await findVisibleEventBySlug(slug);
+  checkRegistrationOpen(event);
+
+  // 2. Check the ticket and the answers.
+  const ticket = findTicket(event, submitData.ticketCategoryId);
+  const values = checkAnswers(event, submitData.answers);
+  const email = getAnswerByKey(event, values, "email");
+
+  // 3. A friendly message if this email is already registered (D5).
+  const alreadyRegistered = await Registration.exists({ eventId: event._id, email: email });
+  if (alreadyRegistered) {
+    throw new AppError(409, DUPLICATE_EMAIL_MESSAGE);
+  }
+
+  // 4. Book the seat (D3).
+  const ticketId = new mongoose.Types.ObjectId(String(ticket._id));
+  const isBooked = await bookSeat(event._id, ticketId);
+  if (!isBooked) {
+    throw new AppError(409, SOLD_OUT_MESSAGE);
+  }
+
+  // 5. Save the registration. If it fails, we give the seat back (D4).
+  try {
+    const registration = await saveWithNewCode({
+      eventId: event._id,
+      organizationId: event.organizationId._id,
+      ticketCategoryId: ticketId,
+      ticketCategoryName: ticket.name,
+      name: getAnswerByKey(event, values, "name"),
+      email: email,
+      phone: getAnswerByKey(event, values, "phone"),
+      answers: buildAnswerList(event, values),
+    });
+
+    // 6. The confirmation email is sent here in C11.3 (D9).
+
+    return { registrationCode: registration.registrationCode };
+  } catch (error) {
+    await releaseSeat(event._id, ticketId);
+
+    // Two clicks at the same moment can both pass step 3. The unique index stops the second.
+    if (isDuplicateError(error, "email")) {
+      throw new AppError(409, DUPLICATE_EMAIL_MESSAGE);
+    }
+    throw error;
+  }
+}
