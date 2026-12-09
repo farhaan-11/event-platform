@@ -8,3 +8,25 @@ export async function getEvents() {
   const response = await apiClient.get("/events");
   return response.data.data;
 }
+
+// One full event of this organization (used by the setup screen).
+export async function getEvent(eventId) {
+  const response = await apiClient.get(`/events/${eventId}`);
+  return response.data.data.event;
+}
+
+// Creates a draft event from the Step 1 details and returns it.
+export async function createEvent(details) {
+  const response = await apiClient.post("/events", details);
+  return response.data.data.event;
+}
+
+// Saves changed Step 1 details and returns the updated event.
+export async function updateEvent(eventId, details) {
+  const response = await apiClient.patch(`/events/${eventId}`, details);
+  return response.data.data.event;
+}
+
+export async function deleteEvent(eventId) {
+  await apiClient.delete(`/events/${eventId}`);
+}

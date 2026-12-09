@@ -4,6 +4,7 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import SignupPage from "./pages/SignupPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
+import EventSetupPage from "./pages/EventSetupPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 
 // Every page of the app is listed here: URL path → page component.
@@ -24,7 +25,12 @@ export const router = createBrowserRouter([
   // Only for logged-in organizations.
   {
     element: <ProtectedRoute />,
-    children: [{ path: "/dashboard", element: <DashboardPage /> }],
+    children: [
+      { path: "/dashboard", element: <DashboardPage /> },
+      // One page for both: no id = new event, with id = edit a saved event.
+      { path: "/events/new", element: <EventSetupPage /> },
+      { path: "/events/:id/setup", element: <EventSetupPage /> },
+    ],
   },
 
   { path: "*", element: <NotFoundPage /> },
