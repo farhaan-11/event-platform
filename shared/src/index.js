@@ -5,3 +5,4 @@ export const APP_NAME = "Event Platform";
 
 export * from "./constants.js";
 export * from "./schemas/auth.js";
+export * from "./getFieldErrors.js";

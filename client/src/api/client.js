@@ -21,3 +21,13 @@ export function getErrorMessage(error) {
 
   return "Something went wrong. Please try again.";
 }
+
+// The server's form errors, e.g. { email: "An account with this email already exists" }.
+// Returns null if the error has no field errors.
+export function getServerFieldErrors(error) {
+  const fields = error.response?.data?.error?.fields;
+  if (fields) {
+    return fields;
+  }
+  return null;
+}
