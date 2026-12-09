@@ -1,1 +1,5 @@
 @import "tailwindcss";
+
+/* dark: styles turn on only inside an element with the "dark" class
+   (the event page with a dark theme), not from the computer's dark mode setting. */
+@custom-variant dark (&:where(.dark, .dark *));

@@ -36,3 +36,21 @@ export function splitDateTime(isoDate) {
     time: `${hours}:${minutes}`,
   };
 }
+
+// "2027-01-10T04:30:00.000Z" → "Sun, 10 Jan 2027" (in the visitor's time zone).
+export function formatDate(isoDate) {
+  return new Date(isoDate).toLocaleDateString("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+// "2027-01-10T04:30:00.000Z" → "10:00 am" (in the visitor's time zone).
+export function formatTime(isoDate) {
+  return new Date(isoDate).toLocaleTimeString("en-IN", {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}

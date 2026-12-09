@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { getErrorMessage } from "../api/client.js";
 import { getEvent, createEvent, updateEvent, deleteEvent } from "../api/events.js";
 import EventDetailsForm, { newEventValues, savedEventValues } from "../components/EventDetailsForm.jsx";
+import LandingPage from "../components/landing/LandingPage.jsx";
 import Button from "../components/ui/Button.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import ErrorMessage from "../components/ui/ErrorMessage.jsx";
@@ -235,7 +236,14 @@ function EventSetupPage() {
         />
       )}
 
-      {activeStep !== "details" && (
+      {/* For now Step 2 only shows the saved page. The editor comes in C4.3. */}
+      {activeStep === "landing-page" && isEventSaved && (
+        <div className="overflow-hidden rounded-lg border border-gray-200">
+          <LandingPage event={event} />
+        </div>
+      )}
+
+      {activeStep !== "details" && activeStep !== "landing-page" && (
         <EmptyState title="Coming next" message="This step is being built in the next part." />
       )}
     </main>
