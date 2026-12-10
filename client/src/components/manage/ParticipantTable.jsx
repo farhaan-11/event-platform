@@ -1,20 +1,39 @@
 // The participant list: one row per registration, newest first. Clicking a row opens the details.
 
 import { formatDateTime } from "../../utils/dateTime.js";
+import Badge from "../ui/Badge.jsx";
 import Button from "../ui/Button.jsx";
+
+// A round avatar with the first letter of the name.
+function Avatar({ name }) {
+  return (
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-sm font-semibold text-white">
+      {name.trim().charAt(0).toUpperCase()}
+    </span>
+  );
+}
 
 function ParticipantRow({ registration, onOpen }) {
   return (
     <tr
-      className="cursor-pointer border-t border-gray-100 hover:bg-indigo-50"
+      className="cursor-pointer border-t border-slate-100 transition-colors hover:bg-indigo-50/60"
       onClick={() => onOpen(registration.id)}
     >
-      <td className="px-3 py-2 font-medium text-gray-800">{registration.name}</td>
-      <td className="px-3 py-2 text-gray-600">{registration.email}</td>
-      <td className="px-3 py-2 text-gray-600">{registration.phone || "-"}</td>
-      <td className="px-3 py-2 text-gray-600">{registration.ticketCategoryName}</td>
-      <td className="whitespace-nowrap px-3 py-2 text-gray-600">{formatDateTime(registration.createdAt)}</td>
-      <td className="px-3 py-2">
+      <td className="px-4 py-3">
+        <div className="flex items-center gap-3">
+          <Avatar name={registration.name} />
+          <div className="min-w-0">
+            <p className="truncate font-medium text-slate-900">{registration.name}</p>
+            <p className="truncate text-xs text-slate-500">{registration.email}</p>
+          </div>
+        </div>
+      </td>
+      <td className="whitespace-nowrap px-4 py-3 text-slate-600">{registration.phone || "-"}</td>
+      <td className="px-4 py-3">
+        <Badge tone="brand">{registration.ticketCategoryName}</Badge>
+      </td>
+      <td className="whitespace-nowrap px-4 py-3 text-slate-600">{formatDateTime(registration.createdAt)}</td>
+      <td className="px-4 py-3 text-right">
         {/* A real button too, so keyboard users can open the details. */}
         <button
           type="button"
@@ -39,15 +58,15 @@ function Pagination({ page, limit, total, onPageChange }) {
   const lastShown = Math.min(page * limit, total);
 
   return (
-    <div className="mt-3 flex items-center justify-between gap-3 text-sm text-gray-600">
+    <div className="mt-4 flex items-center justify-between gap-3 text-sm text-slate-600">
       <p>
         Showing {firstShown}-{lastShown} of {total}
       </p>
       <div className="flex gap-2">
-        <Button variant="secondary" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
+        <Button variant="secondary" size="small" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
           Previous
         </Button>
-        <Button variant="secondary" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)}>
+        <Button variant="secondary" size="small" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)}>
           Next
         </Button>
       </div>
@@ -59,16 +78,15 @@ function ParticipantTable({ result, onOpen, onPageChange }) {
   return (
     <div>
       {/* On a small screen the table scrolls sideways instead of breaking the page. */}
-      <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-slate-200">
         <table className="w-full text-left text-sm">
-          <thead className="bg-gray-50 text-xs uppercase text-gray-500">
+          <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
             <tr>
-              <th className="px-3 py-2">Name</th>
-              <th className="px-3 py-2">Email</th>
-              <th className="px-3 py-2">Phone</th>
-              <th className="px-3 py-2">Ticket</th>
-              <th className="px-3 py-2">Registered</th>
-              <th className="px-3 py-2">
+              <th className="px-4 py-3">Participant</th>
+              <th className="px-4 py-3">Phone</th>
+              <th className="px-4 py-3">Ticket</th>
+              <th className="px-4 py-3">Registered</th>
+              <th className="px-4 py-3">
                 <span className="sr-only">Details</span>
               </th>
             </tr>

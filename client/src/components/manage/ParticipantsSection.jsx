@@ -4,7 +4,9 @@
 import { useEffect, useState } from "react";
 import { getErrorMessage } from "../../api/client.js";
 import { getRegistrations, downloadRegistrationsCsv } from "../../api/registrations.js";
+import { Download } from "lucide-react";
 import Button from "../ui/Button.jsx";
+import Card from "../ui/Card.jsx";
 import EmptyState from "../ui/EmptyState.jsx";
 import ErrorMessage from "../ui/ErrorMessage.jsx";
 import Spinner from "../ui/Spinner.jsx";
@@ -119,10 +121,14 @@ function ParticipantsSection({ eventId, eventSlug, ticketCategories }) {
   const hasNoRows = result && !loadError && result.items.length === 0;
 
   return (
-    <section>
-      <div className="mb-3 flex items-center justify-between gap-4">
-        <h2 className="text-lg font-semibold text-gray-800">Participants</h2>
+    <Card as="section">
+      <div className="mb-5 flex items-center justify-between gap-4">
+        <div>
+          <h2 className="text-base font-semibold text-slate-900">Participants</h2>
+          {result && <p className="text-sm text-slate-500">{result.total} in this list</p>}
+        </div>
         <Button variant="secondary" isLoading={isExporting} onClick={handleExport}>
+          <Download className="h-4 w-4" aria-hidden="true" />
           Export CSV
         </Button>
       </div>
@@ -171,7 +177,7 @@ function ParticipantsSection({ eventId, eventSlug, ticketCategories }) {
           onClose={() => setOpenRegistrationId(null)}
         />
       )}
-    </section>
+    </Card>
   );
 }
 

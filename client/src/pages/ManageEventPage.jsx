@@ -3,25 +3,24 @@
 
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
+import { ArrowLeft, CalendarDays, ExternalLink, MapPin, Pencil, Video } from "lucide-react";
 import { getErrorMessage } from "../api/client.js";
 import { getEvent } from "../api/events.js";
 import { getEventStats } from "../api/registrations.js";
 import { formatDateTime } from "../utils/dateTime.js";
 import EventStatusBadge from "../components/EventStatusBadge.jsx";
-import StatsCards from "../components/manage/StatsCards.jsx";
+import { StatCards, TicketBreakdown } from "../components/manage/StatsCards.jsx";
 import EventActions from "../components/manage/EventActions.jsx";
 import ParticipantsSection from "../components/manage/ParticipantsSection.jsx";
+import Button from "../components/ui/Button.jsx";
+import PageHeader from "../components/ui/PageHeader.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import ErrorMessage from "../components/ui/ErrorMessage.jsx";
 import Spinner from "../components/ui/Spinner.jsx";
 
-const linkClasses = "text-sm font-medium text-indigo-600 hover:underline";
-
-const secondaryLinkClasses =
-  "inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-50";
-
 const dashboardLink = (
-  <Link to="/dashboard" className={linkClasses}>
+  <Link to="/dashboard" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-indigo-600">
+    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
     Back to dashboard
   </Link>
 );
@@ -103,42 +102,63 @@ function ManageEventPage() {
 
   const isPublished = event.status === "published";
   const isCancelled = event.status === "cancelled";
+  const PlaceIcon = event.mode === "online" ? Video : MapPin;
+  let placeText = "Online event";
+  if (event.mode === "offline") {
+    placeText = event.venue.city;
+  }
+
+  const headerActions = (
+    <div className="flex flex-wrap gap-2">
+      {/* Only a published event has a public page; drafts give 404 there. */}
+      {isPublished && (
+        <Button as="a" href={`/event/${event.slug}`} target="_blank" rel="noreferrer" variant="secondary" size="small">
+          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          View public page
+        </Button>
+      )}
+      {/* A cancelled event is read-only (A4), so we hide the edit link. */}
+      {!isCancelled && (
+        <Button as={Link} to={`/events/${eventId}/setup`} variant="secondary" size="small">
+          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+          Edit event
+        </Button>
+      )}
+    </div>
+  );
+
+  const subtitle = (
+    <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <EventStatusBadge status={event.status} />
+      <span className="inline-flex items-center gap-1.5">
+        <CalendarDays className="h-4 w-4" aria-hidden="true" />
+        {formatDateTime(event.startAt)}
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <PlaceIcon className="h-4 w-4" aria-hidden="true" />
+        {placeText}
+      </span>
+    </span>
+  );
 
   return (
-    <main className="mx-auto max-w-5xl p-4 sm:p-8">
-      <div className="mb-2">{dashboardLink}</div>
+    <div>
+      <div className="mb-3">{dashboardLink}</div>
+      <PageHeader title={event.name} subtitle={subtitle} action={headerActions} />
 
-      <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h1 className="truncate text-2xl font-bold text-gray-800">{event.name}</h1>
-            <EventStatusBadge status={event.status} />
+      <div className="space-y-6">
+        <StatCards stats={stats} />
+
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <TicketBreakdown stats={stats} />
           </div>
-          <p className="mt-1 text-sm text-gray-500">{formatDateTime(event.startAt)}</p>
+          <EventActions event={event} onEventChange={setEvent} />
         </div>
 
-        <div className="flex shrink-0 flex-wrap gap-2">
-          {/* Only a published event has a public page; drafts give 404 there. */}
-          {isPublished && (
-            <a href={`/event/${event.slug}`} target="_blank" rel="noreferrer" className={secondaryLinkClasses}>
-              View public page
-            </a>
-          )}
-          {/* A cancelled event is read-only (A4), so we hide the edit link. */}
-          {!isCancelled && (
-            <Link to={`/events/${eventId}/setup`} className={secondaryLinkClasses}>
-              Edit event
-            </Link>
-          )}
-        </div>
-      </header>
-
-      <EventActions event={event} onEventChange={setEvent} />
-
-      <StatsCards stats={stats} />
-
-      <ParticipantsSection eventId={eventId} eventSlug={event.slug} ticketCategories={event.ticketCategories} />
-    </main>
+        <ParticipantsSection eventId={eventId} eventSlug={event.slug} ticketCategories={event.ticketCategories} />
+      </div>
+    </div>
   );
 }
 
