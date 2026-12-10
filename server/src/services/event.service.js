@@ -465,6 +465,64 @@ export async function unpublishEvent(eventId, organizationId) {
   return changeStatus(event, organizationId, EVENT_STATUS.PUBLISHED, EVENT_STATUS.DRAFT, "unpublish");
 }
 
+// Opens or closes registrations of a published event (DESIGN §3).
+// The status check and the write happen in one step, so a cancel or unpublish
+// in another tab at the same moment cannot be overwritten.
+async function setRegistrationsClosed(eventId, organizationId, isClosed, actionName) {
+  const event = await getOwnedEvent(eventId, organizationId);
+
+  if (event.status !== EVENT_STATUS.PUBLISHED) {
+    throw new AppError(409, `Cannot ${actionName} when status is ${event.status}`);
+  }
+
+  const result = await Event.updateOne(
+    { _id: event._id, organizationId: organizationId, status: EVENT_STATUS.PUBLISHED },
+    { $set: { registrationsClosed: isClosed } }
+  );
+
+  if (result.matchedCount === 0) {
+    const freshEvent = await getOwnedEvent(event._id, organizationId);
+    throw new AppError(409, `Cannot ${actionName} when status is ${freshEvent.status}`);
+  }
+
+  return getOwnedEvent(event._id, organizationId);
+}
+
+// The public page then says "Registrations are closed". Nobody can register.
+export async function closeRegistrations(eventId, organizationId) {
+  return setRegistrationsClosed(eventId, organizationId, true, "close registrations");
+}
+
+export async function reopenRegistrations(eventId, organizationId) {
+  return setRegistrationsClosed(eventId, organizationId, false, "reopen registrations");
+}
+
+// draft or published → cancelled. This is final: a cancelled event is read-only (A4).
+// Old registrations stay, so the organizer can still see and export them.
+export async function cancelEvent(eventId, organizationId) {
+  const event = await getOwnedEvent(eventId, organizationId);
+
+  if (event.status === EVENT_STATUS.CANCELLED) {
+    throw new AppError(409, "This event is already cancelled");
+  }
+
+  // We write only if the status is still draft or published, so two clicks cannot race.
+  const result = await Event.updateOne(
+    {
+      _id: event._id,
+      organizationId: organizationId,
+      status: { $in: [EVENT_STATUS.DRAFT, EVENT_STATUS.PUBLISHED] },
+    },
+    { $set: { status: EVENT_STATUS.CANCELLED } }
+  );
+
+  if (result.matchedCount === 0) {
+    throw new AppError(409, "This event is already cancelled");
+  }
+
+  return getOwnedEvent(event._id, organizationId);
+}
+
 // An event with registrations cannot be deleted, only cancelled (A3).
 export async function deleteEvent(eventId, organizationId) {
   await getOwnedEvent(eventId, organizationId);

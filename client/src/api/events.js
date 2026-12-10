@@ -57,6 +57,23 @@ export async function unpublishEvent(eventId) {
   return response.data.data.event;
 }
 
+// Stops new registrations of a published event. Returns the updated event.
+export async function closeRegistrations(eventId) {
+  const response = await apiClient.post(`/events/${eventId}/close-registrations`);
+  return response.data.data.event;
+}
+
+export async function reopenRegistrations(eventId) {
+  const response = await apiClient.post(`/events/${eventId}/reopen-registrations`);
+  return response.data.data.event;
+}
+
+// draft or published → cancelled. This cannot be undone (A4).
+export async function cancelEvent(eventId) {
+  const response = await apiClient.post(`/events/${eventId}/cancel`);
+  return response.data.data.event;
+}
+
 // The event in the public page shape ({ event, registration }), also for drafts. Owner only.
 export async function getEventPreview(eventId) {
   const response = await apiClient.get(`/events/${eventId}/preview`);

@@ -57,6 +57,21 @@ export async function unpublishEvent(req, res) {
   sendSuccess(res, { event });
 }
 
+export async function closeRegistrations(req, res) {
+  const event = await eventService.closeRegistrations(req.params.id, req.organization._id);
+  sendSuccess(res, { event });
+}
+
+export async function reopenRegistrations(req, res) {
+  const event = await eventService.reopenRegistrations(req.params.id, req.organization._id);
+  sendSuccess(res, { event });
+}
+
+export async function cancelEvent(req, res) {
+  const event = await eventService.cancelEvent(req.params.id, req.organization._id);
+  sendSuccess(res, { event });
+}
+
 export async function deleteEvent(req, res) {
   await eventService.deleteEvent(req.params.id, req.organization._id);
   sendSuccess(res, { message: "Event deleted" });
