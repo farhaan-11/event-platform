@@ -6,6 +6,7 @@ import SignupPage from "./pages/SignupPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import EventSetupPage from "./pages/EventSetupPage.jsx";
 import ManageEventPage from "./pages/ManageEventPage.jsx";
+import EventPreviewPage from "./pages/EventPreviewPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import PublicEventPage from "./pages/PublicEventPage.jsx";
 import ConfirmationPage from "./pages/ConfirmationPage.jsx";
@@ -35,6 +36,8 @@ export const router = createBrowserRouter([
       { path: "/events/:id/setup", element: <EventSetupPage /> },
       // Stats + participants of one event (PDF M9).
       { path: "/events/:id/manage", element: <ManageEventPage /> },
+      // The event page as visitors see it, also for a draft (PDF M4 preview).
+      { path: "/events/:id/preview", element: <EventPreviewPage /> },
     ],
   },
 

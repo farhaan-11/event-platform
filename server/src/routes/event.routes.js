@@ -22,6 +22,7 @@ import {
   publishEvent,
   unpublishEvent,
   getEventStats,
+  getEventPreview,
 } from "../controllers/event.controller.js";
 import registrationRoutes from "./registration.routes.js";
 
@@ -42,6 +43,8 @@ router.put("/:id/tickets", validateBody(ticketsSchema), updateTickets);
 router.post("/:id/publish", publishEvent);
 router.post("/:id/unpublish", unpublishEvent);
 router.get("/:id/stats", getEventStats);
+// The page as visitors will see it, also for drafts. Only the owner can open it.
+router.get("/:id/preview", getEventPreview);
 // The participant list and details live in their own file.
 router.use("/:id/registrations", registrationRoutes);
 

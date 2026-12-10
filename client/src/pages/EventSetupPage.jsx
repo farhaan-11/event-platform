@@ -242,6 +242,17 @@ function EventSetupPage() {
             Manage participants
           </Link>
         )}
+        {/* A new tab, so the organizer keeps their place in the setup steps. */}
+        {isEventSaved && (
+          <Link
+            to={`/events/${eventId}/preview`}
+            target="_blank"
+            rel="noreferrer"
+            className="text-sm font-medium text-indigo-600 hover:underline"
+          >
+            Preview page ↗
+          </Link>
+        )}
       </div>
 
       <header className="mb-6 flex items-start justify-between gap-4">

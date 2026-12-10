@@ -59,7 +59,15 @@ function PublishPanel({ event, onPublish, onUnpublish }) {
 
       {isDraft && (
         <p className="text-sm text-gray-600">
-          Only you can see a draft. Publish it to get a public link that anyone can open.
+          Only you can see a draft. Publish it to get a public link that anyone can open.{" "}
+          <a
+            href={`/events/${event._id}/preview`}
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium text-indigo-600 hover:underline"
+          >
+            Preview the page first ↗
+          </a>
         </p>
       )}
 

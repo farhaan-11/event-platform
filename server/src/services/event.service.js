@@ -7,7 +7,12 @@ import Event from "../models/Event.js";
 import { AppError } from "../utils/AppError.js";
 import { slugify } from "../utils/slugify.js";
 import { defaultFormFields, defaultLandingPage } from "../utils/eventDefaults.js";
-import { getEventRemaining, getTicketRemaining } from "../utils/registrationStatus.js";
+import {
+  getEventRemaining,
+  getTicketRemaining,
+  getRegistrationStatus,
+} from "../utils/registrationStatus.js";
+import { toPublicEvent } from "./public.service.js";
 
 // MongoDB's error code when a unique index stops a duplicate.
 const DUPLICATE_KEY_CODE = 11000;
@@ -475,6 +480,20 @@ export async function deleteEvent(eventId, organizationId) {
   if (result.deletedCount === 0) {
     throw new AppError(409, "This event has registrations, so it cannot be deleted. Cancel it instead.");
   }
+}
+
+// The organizer's preview (SPEC §3 GET /:id/preview). It works for drafts too, but only
+// for the owner. We send the same shape as the public page, so the preview matches it (D20).
+export async function getEventPreview(eventId, organizationId) {
+  const event = await getOwnedEvent(eventId, organizationId);
+
+  // The public page shows the organization's name and logo, so we load them the same way.
+  await event.populate("organizationId", "name logoUrl");
+
+  return {
+    event: toPublicEvent(event),
+    registration: getRegistrationStatus(event, new Date()),
+  };
 }
 
 // Per-event numbers for the manage page (PDF M9, SPEC §3 GET /:id/stats).

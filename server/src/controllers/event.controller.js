@@ -62,6 +62,11 @@ export async function deleteEvent(req, res) {
   sendSuccess(res, { message: "Event deleted" });
 }
 
+export async function getEventPreview(req, res) {
+  const preview = await eventService.getEventPreview(req.params.id, req.organization._id);
+  sendSuccess(res, preview);
+}
+
 export async function getEventStats(req, res) {
   const stats = await eventService.getEventStats(req.params.id, req.organization._id);
   sendSuccess(res, stats);

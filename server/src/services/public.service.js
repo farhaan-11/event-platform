@@ -52,8 +52,8 @@ function toPublicTicket(event, ticket) {
 }
 
 // We pick each field by name. If a new private field is added to the model later,
-// it will not leak here by accident.
-function toPublicEvent(event) {
+// it will not leak here by accident. The organizer's preview uses it too (D20).
+export function toPublicEvent(event) {
   // populate() gave us the organization. If it was ever removed, we show empty values, not a crash.
   let organization = event.organizationId;
   if (!organization) {

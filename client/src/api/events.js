@@ -57,6 +57,12 @@ export async function unpublishEvent(eventId) {
   return response.data.data.event;
 }
 
+// The event in the public page shape ({ event, registration }), also for drafts. Owner only.
+export async function getEventPreview(eventId) {
+  const response = await apiClient.get(`/events/${eventId}/preview`);
+  return response.data.data;
+}
+
 export async function deleteEvent(eventId) {
   await apiClient.delete(`/events/${eventId}`);
 }
