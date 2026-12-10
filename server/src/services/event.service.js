@@ -49,13 +49,16 @@ function toEventSummary(event) {
     endAt: event.endAt,
     registeredCount: event.registeredCount,
     maxRegistrations: event.maxRegistrations,
+    bannerUrl: event.bannerUrl,
+    mode: event.mode,
+    city: event.venue ? event.venue.city : "",
   };
 }
 
 // All events of this organization, newest start date first.
 export async function listEvents(organizationId) {
   const events = await Event.find({ organizationId: organizationId })
-    .select("name slug status startAt endAt registeredCount maxRegistrations")
+    .select("name slug status startAt endAt registeredCount maxRegistrations bannerUrl mode venue.city")
     .sort({ startAt: -1 });
 
   return events.map(toEventSummary);

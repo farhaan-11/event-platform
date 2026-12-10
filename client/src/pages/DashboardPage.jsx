@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { CalendarPlus, Plus } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { getErrorMessage } from "../api/client.js";
 import { getEvents } from "../api/events.js";
@@ -7,14 +8,10 @@ import { getDashboard } from "../api/dashboard.js";
 import Button from "../components/ui/Button.jsx";
 import ErrorMessage from "../components/ui/ErrorMessage.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
+import PageHeader from "../components/ui/PageHeader.jsx";
 import Spinner from "../components/ui/Spinner.jsx";
 import EventRow from "../components/EventRow.jsx";
-import DashboardSummary from "../components/dashboard/DashboardSummary.jsx";
-
-// A link that looks like our primary Button. We use a Link, not a <button>,
-// because clicking it opens another page.
-const createLinkClasses =
-  "inline-flex items-center justify-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700";
+import { StatCards, RecentRegistrations } from "../components/dashboard/DashboardSummary.jsx";
 
 // An event is "upcoming" until it ends, so an event that is running right now is still upcoming.
 // Upcoming: the soonest first. Past: the one that ended last comes first.
@@ -39,34 +36,47 @@ function splitEvents(events) {
   return { upcomingEvents, pastEvents };
 }
 
-// One part of the list ("Upcoming" or "Past") with its own empty text.
-function EventSection({ title, events, emptyText }) {
+// The two tabs "Upcoming (2)" and "Past (5)". The active one has a blue line under it.
+function EventTabs({ activeTab, onTabChange, upcomingCount, pastCount }) {
+  const tabs = [
+    { key: "upcoming", label: "Upcoming", count: upcomingCount },
+    { key: "past", label: "Past", count: pastCount },
+  ];
+
   return (
-    <section className="mb-8">
-      <h2 className="mb-3 text-lg font-semibold text-gray-800">
-        {title} <span className="text-sm font-normal text-gray-500">({events.length})</span>
-      </h2>
+    <div className="mb-4 flex gap-6 border-b border-slate-200">
+      {tabs.map((tab) => {
+        let tabClasses = "border-transparent text-slate-500 hover:text-slate-800";
+        if (tab.key === activeTab) {
+          tabClasses = "border-indigo-600 text-indigo-700";
+        }
 
-      {events.length === 0 && <p className="text-sm text-gray-500">{emptyText}</p>}
-
-      <div className="flex flex-col gap-3">
-        {events.map((event) => (
-          <EventRow key={event.id} event={event} />
-        ))}
-      </div>
-    </section>
+        return (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => onTabChange(tab.key)}
+            className={`-mb-px border-b-2 pb-3 text-sm font-semibold transition-colors ${tabClasses}`}
+          >
+            {tab.label}
+            <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+              {tab.count}
+            </span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
 function DashboardPage() {
-  const { organization, logout } = useAuth();
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [logoutError, setLogoutError] = useState("");
+  const { organization } = useAuth();
 
   const [events, setEvents] = useState([]);
   const [dashboard, setDashboard] = useState(null);
   const [isLoadingEvents, setIsLoadingEvents] = useState(true);
   const [eventsError, setEventsError] = useState("");
+  const [activeTab, setActiveTab] = useState("upcoming");
   // "Try again" adds 1 here, and the effect below loads the events again.
   const [reloadCount, setReloadCount] = useState(0);
 
@@ -106,56 +116,32 @@ function DashboardPage() {
     setReloadCount((count) => count + 1);
   }
 
-  async function handleLogout() {
-    setIsLoggingOut(true);
-    setLogoutError("");
-
-    try {
-      // On success ProtectedRoute sees no organization and moves us to /login.
-      await logout();
-    } catch (error) {
-      // If logout fails the cookie is still there, so we must not pretend it worked.
-      setLogoutError(getErrorMessage(error));
-      setIsLoggingOut(false);
-    }
-  }
-
   const { upcomingEvents, pastEvents } = splitEvents(events);
   const hasNoEvents = !isLoadingEvents && !eventsError && events.length === 0;
   const hasEvents = !isLoadingEvents && !eventsError && events.length > 0;
 
+  let shownEvents = upcomingEvents;
+  let emptyTabText = "No upcoming events. Create one to see it here.";
+  if (activeTab === "past") {
+    shownEvents = pastEvents;
+    emptyTabText = "No past events yet.";
+  }
+
   return (
-    <main className="mx-auto max-w-4xl p-4 sm:p-8">
-      <header className="mb-8 flex items-center justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-4">
-          {organization.logoUrl && (
-            <img
-              src={organization.logoUrl}
-              alt={`${organization.name} logo`}
-              className="h-12 w-12 shrink-0 rounded-md border object-cover"
-            />
-          )}
-          <div className="min-w-0">
-            <h1 className="truncate text-2xl font-bold text-gray-800">{organization.name}</h1>
-            <p className="truncate text-sm text-gray-500">{organization.email}</p>
-          </div>
-        </div>
-        <Button variant="secondary" isLoading={isLoggingOut} onClick={handleLogout}>
-          Log out
-        </Button>
-      </header>
-
-      {logoutError && <ErrorMessage message={logoutError} />}
-
-      <div className="mb-6 flex items-center justify-between">
-        <h2 className="text-xl font-bold text-gray-800">Your events</h2>
-        <Link to="/events/new" className={createLinkClasses}>
-          Create event
-        </Link>
-      </div>
+    <div>
+      <PageHeader
+        title={`Welcome back, ${organization.name}`}
+        subtitle="Here is what is happening with your events."
+        action={
+          <Button as={Link} to="/events/new" variant="gradient">
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Create event
+          </Button>
+        }
+      />
 
       {isLoadingEvents && (
-        <div className="flex justify-center py-12 text-indigo-600">
+        <div className="flex justify-center py-16 text-indigo-600">
           <Spinner />
         </div>
       )}
@@ -164,24 +150,49 @@ function DashboardPage() {
 
       {hasNoEvents && (
         <EmptyState
+          icon={CalendarPlus}
           title="No events yet"
           message="Create your first event to get its page and registration form ready."
           action={
-            <Link to="/events/new" className={createLinkClasses}>
+            <Button as={Link} to="/events/new" variant="gradient">
+              <Plus className="h-4 w-4" aria-hidden="true" />
               Create your first event
-            </Link>
+            </Button>
           }
         />
       )}
 
       {hasEvents && (
-        <>
-          <DashboardSummary dashboard={dashboard} />
-          <EventSection title="Upcoming" events={upcomingEvents} emptyText="No upcoming events." />
-          <EventSection title="Past" events={pastEvents} emptyText="No past events yet." />
-        </>
+        <div className="space-y-6">
+          <StatCards counts={dashboard.counts} />
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <section className="lg:col-span-2">
+              <EventTabs
+                activeTab={activeTab}
+                onTabChange={setActiveTab}
+                upcomingCount={upcomingEvents.length}
+                pastCount={pastEvents.length}
+              />
+
+              {shownEvents.length === 0 && (
+                <p className="rounded-xl border border-dashed border-slate-300 bg-white py-10 text-center text-sm text-slate-500">
+                  {emptyTabText}
+                </p>
+              )}
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {shownEvents.map((event) => (
+                  <EventRow key={event.id} event={event} />
+                ))}
+              </div>
+            </section>
+
+            <RecentRegistrations registrations={dashboard.recentRegistrations} />
+          </div>
+        </div>
       )}
-    </main>
+    </div>
   );
 }
 
