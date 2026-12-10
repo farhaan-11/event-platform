@@ -9,7 +9,7 @@ function FaqsSection({ section }) {
     <SectionBlock title={section.title}>
       <div className="space-y-3">
         {items.map((faq, index) => (
-          <details key={index} className="rounded-lg border border-gray-200 px-4 py-3 dark:border-gray-700">
+          <details key={index} className="rounded-xl border border-gray-200 px-4 py-3 open:bg-(--page-primary)/5 dark:border-gray-700">
             <summary className="cursor-pointer font-semibold">{faq.question}</summary>
             <p className="mt-2 whitespace-pre-line text-gray-600 dark:text-gray-300">{faq.answer}</p>
           </details>

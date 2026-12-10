@@ -43,7 +43,7 @@ function getStartingTicketId(tickets) {
   return "";
 }
 
-const closedBoxClasses = "rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800";
+const closedBoxClasses = "rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800";
 
 // Tickets + form, or the reason registration is closed.
 // isPreview: the organizer's preview. The form can be tried out, but nothing is saved.
@@ -127,21 +127,26 @@ function RegistrationBox({ event, registration, isPreview, onSeatsChanged }) {
   );
 }
 
-// The section itself: a heading in the theme color, and the box on a white card,
-// so the form stays easy to read on a dark theme too.
+// The register card. On a wide screen it sticks on the right while the visitor reads the page.
+// "themed-register" makes the button and the radio buttons use the organizer's main color (see index.css).
 function RegisterSection({ event, registration, isPreview = false, onSeatsChanged }) {
   return (
-    <section id="register" className="border-t border-gray-200 py-10 dark:border-gray-700">
-      <div className="mx-auto max-w-xl px-4">
-        <h2 className="mb-4 text-2xl font-bold text-(--page-primary)">Register</h2>
-        <div className="rounded-lg bg-white p-4 text-gray-800 sm:p-6">
-          <RegistrationBox
-            event={event}
-            registration={registration}
-            isPreview={isPreview}
-            onSeatsChanged={onSeatsChanged}
-          />
-        </div>
+    <section
+      id="register"
+      className="themed-register scroll-mt-6 overflow-hidden rounded-2xl bg-white text-gray-800 shadow-xl ring-1 ring-black/10 lg:sticky lg:top-6"
+    >
+      {/* A band in the theme color, so the card looks like part of the page. */}
+      <div className="bg-(--page-primary) px-5 py-4 text-white sm:px-6">
+        <h2 className="text-lg font-bold">Reserve your seat</h2>
+        <p className="text-sm text-white/85">Free registration · Takes a minute</p>
+      </div>
+      <div className="p-5 sm:p-6">
+        <RegistrationBox
+          event={event}
+          registration={registration}
+          isPreview={isPreview}
+          onSeatsChanged={onSeatsChanged}
+        />
       </div>
     </section>
   );

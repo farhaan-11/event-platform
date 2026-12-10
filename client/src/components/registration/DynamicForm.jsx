@@ -19,6 +19,13 @@ const inputTypes = {
   date: "date",
 };
 
+// A short help text or example under some inputs, so the participant knows the format (V9).
+const inputHints = {
+  email: { placeholder: "name@example.com" },
+  phone: { placeholder: "9876543210", hint: "10 to 15 digits" },
+  number: { hint: "Numbers only" },
+};
+
 // A "*" after the label tells the participant the field is required.
 function fieldLabel(field) {
   if (field.required) {
@@ -154,6 +161,7 @@ function PlainInput({ field, fieldId, value, error, onChange }) {
       label={fieldLabel(field)}
       id={`answer-${fieldId}`}
       type={inputTypes[field.type]}
+      {...inputHints[field.type]}
       value={value || ""}
       onChange={(event) => onChange(fieldId, event.target.value)}
       error={error}

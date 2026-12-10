@@ -49,3 +49,15 @@
     cursor: pointer;
   }
 }
+
+/* The register card uses the organizer's main color (--page-primary), set by the landing page. */
+.themed-register input {
+  accent-color: var(--page-primary);
+}
+.themed-register button[type="submit"] {
+  background-image: none;
+  background-color: var(--page-primary);
+}
+.themed-register button[type="submit"]:hover:not(:disabled) {
+  filter: brightness(0.9);
+}

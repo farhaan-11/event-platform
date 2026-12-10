@@ -35,8 +35,10 @@ function isSectionEmpty(section) {
   return false;
 }
 
-// children = what goes at the very bottom (the public page passes the register form, D14).
-// It sits inside the theme wrapper, so it gets the page's font, color and background too.
+// children = the register card (the public page passes it, D14). It sits inside the theme wrapper,
+// so it gets the page's font, color and background too.
+// On a wide screen the sections take two thirds and the card sticks on the right.
+// On a phone the card comes after the sections. Without children (the setup preview) the sections use the full width.
 function LandingPage({ event, children }) {
   const { theme, hero, sections } = event.landingPage;
 
@@ -48,30 +50,55 @@ function LandingPage({ event, children }) {
   };
 
   // The "dark" class turns on every dark: style inside this page only.
-  let pageClasses = "bg-white text-gray-800";
+  let pageClasses = "bg-gray-50 text-gray-800";
   if (theme.background === "dark") {
     pageClasses = "dark bg-gray-900 text-gray-100";
+  }
+
+  let layoutClasses = "mx-auto max-w-4xl px-4 pb-4 pt-10 sm:px-6";
+  if (children) {
+    layoutClasses = "mx-auto grid max-w-6xl items-start gap-8 px-4 pb-24 pt-10 sm:px-6 lg:grid-cols-3 lg:px-8 lg:pb-10";
   }
 
   return (
     <div className={pageClasses} style={themeStyle}>
       <HeroSection event={event} hero={hero} />
 
-      {sections.map((section) => {
-        const SectionComponent = sectionComponents[section.type];
+      <div className={layoutClasses}>
+        <div className="min-w-0 lg:col-span-2">
+          {sections.map((section) => {
+            const SectionComponent = sectionComponents[section.type];
 
-        // An unknown type (e.g. from a newer version) is skipped, so the page never breaks.
-        if (!SectionComponent) {
-          return null;
-        }
-        if (isSectionEmpty(section)) {
-          return null;
-        }
+            // An unknown type (e.g. from a newer version) is skipped, so the page never breaks.
+            if (!SectionComponent) {
+              return null;
+            }
+            if (isSectionEmpty(section)) {
+              return null;
+            }
 
-        return <SectionComponent key={section._id || section.clientKey} section={section} event={event} />;
-      })}
+            return <SectionComponent key={section._id || section.clientKey} section={section} event={event} />;
+          })}
+        </div>
 
-      {children}
+        {children && <aside className="min-w-0 lg:col-span-1">{children}</aside>}
+      </div>
+
+      <footer className="border-t border-gray-200 py-6 text-center text-xs text-gray-500 dark:border-gray-700 dark:text-gray-400">
+        Powered by Event Platform
+      </footer>
+
+      {/* On a phone the card is far down the page, so a button stays at the bottom. */}
+      {children && (
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-gray-200 bg-white/95 p-3 backdrop-blur lg:hidden">
+          <a
+            href="#register"
+            className="block rounded-lg bg-(--page-primary) py-3 text-center text-sm font-semibold text-white shadow"
+          >
+            Register now
+          </a>
+        </div>
+      )}
     </div>
   );
 }

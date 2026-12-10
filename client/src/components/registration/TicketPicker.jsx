@@ -22,11 +22,11 @@ function TicketPicker({ tickets, selectedTicketId, onSelect, error }) {
         const isSoldOut = ticket.remaining === 0;
         const isSelected = ticket._id === selectedTicketId;
 
-        let classes = "flex items-center justify-between gap-3 rounded-md border p-3 text-sm";
+        let classes = "flex items-center justify-between gap-3 rounded-lg border p-3 text-sm transition";
         if (isSoldOut) {
           classes = `${classes} cursor-not-allowed border-gray-200 bg-gray-50 text-gray-400`;
         } else if (isSelected) {
-          classes = `${classes} cursor-pointer border-indigo-600 bg-indigo-50`;
+          classes = `${classes} cursor-pointer border-(--page-primary) bg-(--page-primary)/10 ring-1 ring-(--page-primary)`;
         } else {
           classes = `${classes} cursor-pointer border-gray-300 hover:border-gray-400`;
         }
