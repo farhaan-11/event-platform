@@ -1,40 +1,52 @@
+import { OPTION_FIELD_TYPES } from "@app/shared";
 import Input from "../ui/Input.jsx";
 import Button from "../ui/Button.jsx";
+import OptionsEditor from "./OptionsEditor.jsx";
 
-// The types the organizer can pick in this step. The other types (dropdown, date …)
-// need an options editor and get added in C10.
+// All 9 types the organizer can pick (PDF Module 5), in the order shown in the list.
 const builderTypes = [
   { value: "text", label: "Short text" },
+  { value: "textarea", label: "Long text" },
   { value: "email", label: "Email" },
   { value: "phone", label: "Phone" },
+  { value: "number", label: "Number" },
+  { value: "date", label: "Date" },
+  { value: "dropdown", label: "Dropdown" },
+  { value: "radio", label: "Radio (pick one)" },
+  { value: "checkbox", label: "Checkbox (pick many)" },
 ];
 
-// Names for every type, so a field saved with another type still shows a clear name.
-const typeNames = {
-  text: "Short text",
-  textarea: "Long text",
-  email: "Email",
-  phone: "Phone",
-  number: "Number",
-  date: "Date",
-  dropdown: "Dropdown",
-  radio: "Radio",
-  checkbox: "Checkbox",
-};
-
-function isBuilderType(type) {
-  return builderTypes.some((builderType) => builderType.value === type);
+function getTypeName(type) {
+  const builderType = builderTypes.find((item) => item.value === type);
+  if (builderType) {
+    return builderType.label;
+  }
+  return type;
 }
 
-// One question of the form: label, type, required, and a Remove button.
+function needsOptions(type) {
+  return OPTION_FIELD_TYPES.includes(type);
+}
+
+// One question of the form: label, type, required, options, and a Remove button.
 // Full Name and Email (isSystem) are locked: nothing here can change them (A2).
 function FormFieldRow({ field, fieldIndex, errors, onChange, onRemove }) {
   const idStart = `form-field-${fieldIndex}`;
   const errorStart = `formFields.${fieldIndex}`;
 
   // Phone (a field with a key) keeps its type, so registrations can copy the number (A12).
-  // A type this step does not offer yet also stays as it is.
-  const isTypeLocked = field.isSystem || Boolean(field.key) || !isBuilderType(field.type);
+  const isTypeLocked = field.isSystem || Boolean(field.key);
+
+  // We keep the old options when the type changes, so switching back does not lose them.
+  // The schema empties them on Save for types that do not use options.
+  function handleTypeChange(newType) {
+    let newOptions = field.options;
+    // We give one empty box, so the organizer sees where to type the first option.
+    if (needsOptions(newType) && field.options.length === 0) {
+      newOptions = [""];
+    }
+    onChange({ ...field, type: newType, options: newOptions });
+  }
 
   return (
     <div className="rounded-md border border-gray-200 p-3">
@@ -61,7 +73,7 @@ function FormFieldRow({ field, fieldIndex, errors, onChange, onRemove }) {
           </label>
           {isTypeLocked && (
             <p id={`${idStart}-type`} className="rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
-              {typeNames[field.type]}
+              {getTypeName(field.type)}
             </p>
           )}
           {!isTypeLocked && (
@@ -69,7 +81,7 @@ function FormFieldRow({ field, fieldIndex, errors, onChange, onRemove }) {
               id={`${idStart}-type`}
               className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
               value={field.type}
-              onChange={(event) => onChange({ ...field, type: event.target.value })}
+              onChange={(event) => handleTypeChange(event.target.value)}
             >
               {builderTypes.map((builderType) => (
                 <option key={builderType.value} value={builderType.value}>
@@ -80,6 +92,16 @@ function FormFieldRow({ field, fieldIndex, errors, onChange, onRemove }) {
           )}
         </div>
       </div>
+
+      {needsOptions(field.type) && (
+        <OptionsEditor
+          options={field.options}
+          idStart={idStart}
+          errorStart={errorStart}
+          errors={errors}
+          onChange={(newOptions) => onChange({ ...field, options: newOptions })}
+        />
+      )}
 
       <div className="mt-3 flex items-center justify-between gap-3">
         <label className="flex items-center gap-2 text-sm text-gray-700">

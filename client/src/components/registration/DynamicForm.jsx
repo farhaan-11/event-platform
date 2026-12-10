@@ -51,6 +51,8 @@ function LongTextInput({ field, fieldId, value, error, onChange }) {
 
 // Dropdown: the participant picks one option from a list.
 // The first empty choice means "nothing picked yet", so a required check works.
+// In all option lists we use the position as the key: in the builder preview two
+// options can have the same text while the organizer is still typing.
 function DropdownInput({ field, fieldId, value, error, onChange }) {
   let borderClass = "border-gray-300 focus:border-indigo-500";
   if (error) {
@@ -70,8 +72,8 @@ function DropdownInput({ field, fieldId, value, error, onChange }) {
         onChange={(event) => onChange(fieldId, event.target.value)}
       >
         <option value="">Select…</option>
-        {field.options.map((option) => (
-          <option key={option} value={option}>
+        {field.options.map((option, optionIndex) => (
+          <option key={optionIndex} value={option}>
             {option}
           </option>
         ))}
@@ -87,8 +89,8 @@ function RadioInput({ field, fieldId, value, error, onChange }) {
     <fieldset>
       <legend className="mb-1 block text-sm font-medium text-gray-700">{fieldLabel(field)}</legend>
       <div className="space-y-1">
-        {field.options.map((option) => (
-          <label key={option} className="flex items-center gap-2 text-sm text-gray-700">
+        {field.options.map((option, optionIndex) => (
+          <label key={optionIndex} className="flex items-center gap-2 text-sm text-gray-700">
             <input
               type="radio"
               name={`answer-${fieldId}`}
@@ -127,8 +129,8 @@ function CheckboxInput({ field, fieldId, value, error, onChange }) {
     <fieldset>
       <legend className="mb-1 block text-sm font-medium text-gray-700">{fieldLabel(field)}</legend>
       <div className="space-y-1">
-        {field.options.map((option) => (
-          <label key={option} className="flex items-center gap-2 text-sm text-gray-700">
+        {field.options.map((option, optionIndex) => (
+          <label key={optionIndex} className="flex items-center gap-2 text-sm text-gray-700">
             <input
               type="checkbox"
               value={option}
