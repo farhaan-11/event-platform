@@ -94,6 +94,15 @@ function RegistrationBox({ event, registration, isPreview, onSeatsChanged }) {
       if (status === 409) {
         onSeatsChanged();
       }
+      // The server can also send a ticket error (e.g. the ticket was deleted
+      // between the page load and the click). DynamicForm only knows how to
+      // show messages under its form fields, so we take the ticket message
+      // out here and show it above the ticket picker.
+      const serverFields = error.response?.data?.error?.fields;
+      if (serverFields && serverFields.ticketCategoryId) {
+        setTicketError(serverFields.ticketCategoryId);
+        delete serverFields.ticketCategoryId;
+      }
       // DynamicForm shows the server's message under the button.
       throw error;
     }

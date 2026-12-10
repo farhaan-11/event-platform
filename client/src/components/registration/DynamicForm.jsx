@@ -211,11 +211,23 @@ function DynamicForm({ formFields, submitLabel = "Register", onSubmit, successMe
 
   function handleAnswerChange(fieldId, newValue) {
     setAnswers({ ...answers, [fieldId]: newValue });
+    // The red error under this field goes away as soon as the participant starts
+    // fixing the answer, so the message does not stay stuck until the next Register click.
+    if (errors[fieldId]) {
+      const otherErrors = { ...errors };
+      delete otherErrors[fieldId];
+      setErrors(otherErrors);
+    }
   }
 
   async function handleSubmit(event) {
     // We stop the browser from reloading the page.
     event.preventDefault();
+    // Pressing Enter twice quickly, or clicking Register before the button disables,
+    // must not send the form a second time.
+    if (isSubmitting) {
+      return;
+    }
     setFormError("");
     setIsSubmitted(false);
 

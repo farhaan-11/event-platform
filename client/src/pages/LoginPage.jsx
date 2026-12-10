@@ -19,9 +19,16 @@ function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // One handler for all inputs: the input's "name" says which value to update.
+  // We also drop the red error under this field, so the message does not stay
+  // stuck while the user is fixing it.
   function handleChange(event) {
     const { name, value } = event.target;
     setValues({ ...values, [name]: value });
+    if (fieldErrors[name]) {
+      const otherErrors = { ...fieldErrors };
+      delete otherErrors[name];
+      setFieldErrors(otherErrors);
+    }
   }
 
   async function handleSubmit(event) {

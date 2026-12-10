@@ -48,9 +48,11 @@ export function savedEventValues(event) {
     startTime: start.time,
     endTime: end.time,
     mode: event.mode,
-    venueName: event.venue.name,
-    venueAddress: event.venue.address,
-    venueCity: event.venue.city,
+    // An online event has no venue (the server clears it on the mode flip).
+    // Optional chaining keeps the form open when venue is missing on reload.
+    venueName: event.venue?.name ?? "",
+    venueAddress: event.venue?.address ?? "",
+    venueCity: event.venue?.city ?? "",
     onlineUrl: event.onlineUrl,
     organizerName: event.organizerName,
     contactEmail: event.contactEmail,
@@ -157,10 +159,17 @@ function EventDetailsForm({ initialValues, submitLabel, onSave, isNew = false })
   const { isUploading, handleUploadingChange } = useUploadTracker();
 
   // One handler for all inputs: the input's "name" says which value to update.
+  // We also drop the red error under this field, so the message does not stay
+  // stuck while the organizer is fixing it.
   function handleChange(event) {
     const { name, value } = event.target;
     setValues({ ...values, [name]: value });
     setSavedMessage("");
+    if (fieldErrors[name]) {
+      const otherErrors = { ...fieldErrors };
+      delete otherErrors[name];
+      setFieldErrors(otherErrors);
+    }
   }
 
   // Banner and logo give us a URL, not an input event. Uploads finish later, maybe both
