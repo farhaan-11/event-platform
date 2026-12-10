@@ -55,6 +55,10 @@ function checkPhone(value) {
   return { value: result.data };
 }
 
+// A plain number, big enough for anything a participant would type,
+// but small enough that JavaScript keeps every digit without losing precision.
+const NUMBER_MAX_MAGNITUDE = 1e12;
+
 // A number input in the browser gives a string like "21", so we accept both.
 function checkNumber(value) {
   if (typeof value !== "number" && typeof value !== "string") {
@@ -66,8 +70,17 @@ function checkNumber(value) {
   if (!isPlainNumber || !Number.isFinite(number)) {
     return { error: "Enter a valid number" };
   }
+  // A twenty-digit input would pass the regex but lose digits when turned into
+  // a JavaScript number, so we reject anything above a sensible cap.
+  if (Math.abs(number) > NUMBER_MAX_MAGNITUDE) {
+    return { error: "Enter a smaller number" };
+  }
   return { value: number };
 }
+
+// A sensible year range, so an answer like "0001-01-01" or "9999-12-31" is rejected.
+const MIN_YEAR = 1900;
+const MAX_YEAR = 2100;
 
 // "2026-02-30" has the right shape but is not a real day, so we also
 // turn it into a Date and check that we get the same day back.
@@ -82,6 +95,10 @@ function checkDate(value) {
   const sameDay = date.toISOString().slice(0, 10);
   if (sameDay !== value) {
     return { error: "Enter a valid date" };
+  }
+  const year = Number(value.slice(0, 4));
+  if (year < MIN_YEAR || year > MAX_YEAR) {
+    return { error: `Enter a year between ${MIN_YEAR} and ${MAX_YEAR}` };
   }
   return { value: value };
 }
