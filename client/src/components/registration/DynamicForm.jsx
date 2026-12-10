@@ -6,14 +6,17 @@ import { useState } from "react";
 import { validateAnswers } from "@app/shared";
 import { getErrorMessage } from "../../api/client.js";
 import Input from "../ui/Input.jsx";
+import Textarea from "../ui/Textarea.jsx";
 import Button from "../ui/Button.jsx";
 import ErrorMessage from "../ui/ErrorMessage.jsx";
 
-// Field type → the HTML input type. Other types get their own inputs in C10.
+// Field type → the HTML input type, for the types that use a plain <input>.
 const inputTypes = {
   text: "text",
   email: "email",
   phone: "tel",
+  number: "number",
+  date: "date",
 };
 
 // A "*" after the label tells the participant the field is required.
@@ -24,30 +27,165 @@ function fieldLabel(field) {
   return field.label;
 }
 
-// One input for one field.
-function FormFieldInput({ field, value, error, onChange }) {
-  const fieldId = String(field._id);
-  const inputType = inputTypes[field.type];
-
-  // We show a note instead of breaking the form for a type we cannot show yet.
-  if (!inputType) {
-    return (
-      <div>
-        <p className="mb-1 text-sm font-medium text-gray-700">{fieldLabel(field)}</p>
-        <p className="text-sm text-gray-500">This field type comes later.</p>
-      </div>
-    );
+// A red message under a field, the same look as in Input.
+function FieldError({ error }) {
+  if (!error) {
+    return null;
   }
+  return <p className="mt-1 text-sm text-red-600">{error}</p>;
+}
 
+// Long text: a bigger box for answers like an address.
+function LongTextInput({ field, fieldId, value, error, onChange }) {
   return (
-    <Input
+    <Textarea
       label={fieldLabel(field)}
       id={`answer-${fieldId}`}
-      type={inputType}
+      rows={3}
       value={value || ""}
       onChange={(event) => onChange(fieldId, event.target.value)}
       error={error}
     />
+  );
+}
+
+// Dropdown: the participant picks one option from a list.
+// The first empty choice means "nothing picked yet", so a required check works.
+function DropdownInput({ field, fieldId, value, error, onChange }) {
+  let borderClass = "border-gray-300 focus:border-indigo-500";
+  if (error) {
+    borderClass = "border-red-500 focus:border-red-500";
+  }
+
+  return (
+    <div>
+      <label htmlFor={`answer-${fieldId}`} className="mb-1 block text-sm font-medium text-gray-700">
+        {fieldLabel(field)}
+      </label>
+      <select
+        id={`answer-${fieldId}`}
+        aria-invalid={Boolean(error)}
+        className={`w-full rounded-md border bg-white px-3 py-2 text-sm outline-none ${borderClass}`}
+        value={value || ""}
+        onChange={(event) => onChange(fieldId, event.target.value)}
+      >
+        <option value="">Select…</option>
+        {field.options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+      <FieldError error={error} />
+    </div>
+  );
+}
+
+// Radio: the participant picks exactly one option. The answer is one string.
+function RadioInput({ field, fieldId, value, error, onChange }) {
+  return (
+    <fieldset>
+      <legend className="mb-1 block text-sm font-medium text-gray-700">{fieldLabel(field)}</legend>
+      <div className="space-y-1">
+        {field.options.map((option) => (
+          <label key={option} className="flex items-center gap-2 text-sm text-gray-700">
+            <input
+              type="radio"
+              name={`answer-${fieldId}`}
+              value={option}
+              checked={value === option}
+              onChange={() => onChange(fieldId, option)}
+            />
+            {option}
+          </label>
+        ))}
+      </div>
+      <FieldError error={error} />
+    </fieldset>
+  );
+}
+
+// Checkbox: the participant can tick many options. The answer is an array.
+function CheckboxInput({ field, fieldId, value, error, onChange }) {
+  // We start with an empty list when nothing is ticked yet.
+  let selectedOptions = [];
+  if (Array.isArray(value)) {
+    selectedOptions = value;
+  }
+
+  function handleToggle(option, isChecked) {
+    let newSelectedOptions;
+    if (isChecked) {
+      newSelectedOptions = [...selectedOptions, option];
+    } else {
+      newSelectedOptions = selectedOptions.filter((selectedOption) => selectedOption !== option);
+    }
+    onChange(fieldId, newSelectedOptions);
+  }
+
+  return (
+    <fieldset>
+      <legend className="mb-1 block text-sm font-medium text-gray-700">{fieldLabel(field)}</legend>
+      <div className="space-y-1">
+        {field.options.map((option) => (
+          <label key={option} className="flex items-center gap-2 text-sm text-gray-700">
+            <input
+              type="checkbox"
+              value={option}
+              checked={selectedOptions.includes(option)}
+              onChange={(event) => handleToggle(option, event.target.checked)}
+            />
+            {option}
+          </label>
+        ))}
+      </div>
+      <FieldError error={error} />
+    </fieldset>
+  );
+}
+
+// Short text, email, phone, number and date: one plain <input>.
+// Number answers stay as text here ("21"); the shared check turns them into numbers.
+function PlainInput({ field, fieldId, value, error, onChange }) {
+  return (
+    <Input
+      label={fieldLabel(field)}
+      id={`answer-${fieldId}`}
+      type={inputTypes[field.type]}
+      value={value || ""}
+      onChange={(event) => onChange(fieldId, event.target.value)}
+      error={error}
+    />
+  );
+}
+
+// One input for one field: we pick the right input for the field's type.
+function FormFieldInput({ field, value, error, onChange }) {
+  const fieldId = String(field._id);
+  const inputProps = { field, fieldId, value, error, onChange };
+
+  if (field.type === "textarea") {
+    return <LongTextInput {...inputProps} />;
+  }
+  if (field.type === "dropdown") {
+    return <DropdownInput {...inputProps} />;
+  }
+  if (field.type === "radio") {
+    return <RadioInput {...inputProps} />;
+  }
+  if (field.type === "checkbox") {
+    return <CheckboxInput {...inputProps} />;
+  }
+  if (inputTypes[field.type]) {
+    return <PlainInput {...inputProps} />;
+  }
+
+  // We show a note instead of breaking the form for a type we do not know.
+  return (
+    <div>
+      <p className="mb-1 text-sm font-medium text-gray-700">{fieldLabel(field)}</p>
+      <p className="text-sm text-gray-500">This field type is not supported.</p>
+    </div>
   );
 }
 
