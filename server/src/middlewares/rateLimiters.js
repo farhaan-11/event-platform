@@ -18,13 +18,12 @@ export const authRateLimit = rateLimit({
   handler: sendTooManyRequests,
 });
 
-// We allow 20 public registrations per IP in 15 minutes, so a script cannot fill every seat.
+// We allow 20 public register requests per IP in 15 minutes. Every try counts,
+// failed ones included, so a script cannot send 1000s of /register calls to
+// probe which emails are already registered or which tickets are nearly full.
 export const registerRateLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
-  // Failed tries (wrong answers, sold out) do not use up the limit, so many
-  // real attendees on one college Wi-Fi are not blocked. Saved registrations still count.
-  skipFailedRequests: true,
   standardHeaders: "draft-8",
   legacyHeaders: false,
   handler: sendTooManyRequests,

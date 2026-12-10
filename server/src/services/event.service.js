@@ -476,8 +476,19 @@ export async function publishEvent(eventId, organizationId) {
 }
 
 // published → draft. The public page then returns 404 (DESIGN §3).
+// We refuse an unpublish when people have already registered: their confirmation
+// link reads the event by its public slug, so making the event a draft again
+// would break every "View your confirmation" link already sent by email.
+// The organizer can close registrations to stop new signups instead.
 export async function unpublishEvent(eventId, organizationId) {
   const event = await getOwnedEvent(eventId, organizationId);
+
+  if (event.registeredCount > 0) {
+    throw new AppError(
+      409,
+      "This event has registrations, so it cannot be unpublished. Close registrations to stop new signups, or cancel the event."
+    );
+  }
 
   return changeStatus(event, organizationId, EVENT_STATUS.PUBLISHED, EVENT_STATUS.DRAFT, "unpublish");
 }
@@ -541,8 +552,18 @@ export async function cancelEvent(eventId, organizationId) {
 }
 
 // An event with registrations cannot be deleted, only cancelled (A3).
+// A published event also cannot be deleted: its public URL is already live, and
+// deleting it would turn any shared link into a 404. The organizer must
+// unpublish it (back to draft) or cancel it first.
 export async function deleteEvent(eventId, organizationId) {
-  await getOwnedEvent(eventId, organizationId);
+  const event = await getOwnedEvent(eventId, organizationId);
+
+  if (event.status === EVENT_STATUS.PUBLISHED) {
+    throw new AppError(
+      409,
+      "This event is published. Unpublish or cancel it before deleting."
+    );
+  }
 
   // The "registeredCount: 0" check and the delete happen in one step,
   // so a registration that arrives at this moment cannot be lost.
