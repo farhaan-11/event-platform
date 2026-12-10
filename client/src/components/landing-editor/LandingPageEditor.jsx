@@ -16,6 +16,7 @@ import SponsorsEditor from "./SponsorsEditor.jsx";
 import VenueEditor from "./VenueEditor.jsx";
 import FaqsEditor from "./FaqsEditor.jsx";
 import ContactEditor from "./ContactEditor.jsx";
+import { createSection, getMissingSectionTypes, getSectionTypeLabel } from "./sectionTypes.js";
 
 // Section type → the inputs that edit it. Same idea as sectionComponents in LandingPage.
 const sectionEditors = {
@@ -62,6 +63,48 @@ function LandingPageEditor({ event, onSave }) {
     changeDraft({ ...draft, sections: newSections });
   }
 
+  // Errors are saved by position (e.g. "sections.2.title"). After a move or a remove,
+  // that position holds another section, so we clear the old errors.
+  function clearErrors() {
+    setFieldErrors({});
+    setFormError("");
+  }
+
+  // direction is -1 (up) or +1 (down). We swap the section with its neighbour.
+  function handleMoveSection(sectionIndex, direction) {
+    const otherIndex = sectionIndex + direction;
+    if (otherIndex < 0 || otherIndex >= draft.sections.length) {
+      return;
+    }
+
+    const newSections = [...draft.sections];
+    newSections[sectionIndex] = draft.sections[otherIndex];
+    newSections[otherIndex] = draft.sections[sectionIndex];
+    clearErrors();
+    changeDraft({ ...draft, sections: newSections });
+  }
+
+  function handleRemoveSection(sectionIndex) {
+    const section = draft.sections[sectionIndex];
+    const isSure = window.confirm(`Remove "${section.title}"? Its content is lost when you save.`);
+    if (!isSure) {
+      return;
+    }
+
+    const newSections = draft.sections.filter((oldSection, index) => index !== sectionIndex);
+    clearErrors();
+    changeDraft({ ...draft, sections: newSections });
+  }
+
+  // A new section goes at the end. The organizer can move it up after.
+  function handleAddSection(changeEvent) {
+    const type = changeEvent.target.value;
+    if (!type) {
+      return;
+    }
+    changeDraft({ ...draft, sections: [...draft.sections, createSection(type)] });
+  }
+
   async function handleSave() {
     setFieldErrors({});
     setFormError("");
@@ -95,6 +138,10 @@ function LandingPageEditor({ event, onSave }) {
 
   // The preview gets the saved event with the draft page, so it shows changes before Save.
   const previewEvent = { ...event, landingPage: draft };
+
+  // Only types that are not on the page yet can be added (D15).
+  const missingSectionTypes = getMissingSectionTypes(draft.sections);
+  const lastSectionIndex = draft.sections.length - 1;
 
   return (
     <div className="space-y-8">
@@ -132,9 +179,43 @@ function LandingPageEditor({ event, onSave }) {
 
           const errorPath = `sections.${sectionIndex}`;
 
+          // A saved section has an _id. A new one has a clientKey until it is saved.
+          const sectionKey = section._id || section.clientKey;
+
           return (
-            <section key={section._id || sectionIndex} className="rounded-lg border border-gray-200 p-4">
-              <p className="mb-2 text-xs font-semibold uppercase text-gray-400">{section.type}</p>
+            <section key={sectionKey} className="rounded-lg border border-gray-200 p-4">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold uppercase text-gray-400">
+                  {getSectionTypeLabel(section.type)}
+                </p>
+                <div className="flex gap-2">
+                  <Button
+                    variant="secondary"
+                    className="px-3 py-1"
+                    aria-label={`Move ${section.title} up`}
+                    disabled={sectionIndex === 0}
+                    onClick={() => handleMoveSection(sectionIndex, -1)}
+                  >
+                    ↑
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    className="px-3 py-1"
+                    aria-label={`Move ${section.title} down`}
+                    disabled={sectionIndex === lastSectionIndex}
+                    onClick={() => handleMoveSection(sectionIndex, 1)}
+                  >
+                    ↓
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    className="px-3 py-1"
+                    onClick={() => handleRemoveSection(sectionIndex)}
+                  >
+                    Remove
+                  </Button>
+                </div>
+              </div>
               <Input
                 className="mb-3"
                 label="Section title"
@@ -155,6 +236,34 @@ function LandingPageEditor({ event, onSave }) {
             </section>
           );
         })}
+
+        {draft.sections.length === 0 && (
+          <p className="text-sm text-gray-500">
+            No sections yet. The page shows only the top part and the registration form.
+          </p>
+        )}
+
+        {missingSectionTypes.length > 0 && (
+          <div>
+            <label htmlFor="add-section" className="mb-1 block text-sm font-medium text-gray-700">
+              Add a section
+            </label>
+            {/* value stays "", so the list goes back to "Choose…" after each add. */}
+            <select
+              id="add-section"
+              value=""
+              onChange={handleAddSection}
+              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm sm:w-auto"
+            >
+              <option value="">Choose a section…</option>
+              {missingSectionTypes.map((sectionOption) => (
+                <option key={sectionOption.type} value={sectionOption.type}>
+                  {sectionOption.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center gap-3">
           <Button isLoading={isSaving} onClick={handleSave}>
