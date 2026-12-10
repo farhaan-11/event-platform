@@ -2,7 +2,7 @@
 
 import { Router } from "express";
 import {
-  eventDetailsSchema,
+  eventCreateSchema,
   eventUpdateSchema,
   landingPageSchema,
   formFieldsSchema,
@@ -35,7 +35,7 @@ const router = Router();
 router.use(requireAuth);
 
 router.get("/", listEvents);
-router.post("/", validateBody(eventDetailsSchema), createEvent);
+router.post("/", validateBody(eventCreateSchema), createEvent);
 router.get("/:id", getEvent);
 router.patch("/:id", validateBody(eventUpdateSchema), updateEvent);
 router.delete("/:id", deleteEvent);

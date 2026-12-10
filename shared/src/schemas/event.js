@@ -80,5 +80,21 @@ function checkEventRules(details, context) {
 // POST /api/events: every required field must be there.
 export const eventDetailsSchema = eventFields.superRefine(checkEventRules);
 
+export const START_IN_PAST_MESSAGE = "Start time must be in the future";
+
+// True if the start time (an ISO string) has already passed.
+export function isStartInPast(startAt) {
+  return new Date(startAt) < new Date();
+}
+
+// A new event cannot start in the past. An old event can still be edited, so edits
+// use eventDetailsSchema and check the start only when the start time was changed.
+export const eventCreateSchema = eventDetailsSchema.superRefine((details, context) => {
+  const startIsValid = !Number.isNaN(new Date(details.startAt).getTime());
+  if (startIsValid && isStartInPast(details.startAt)) {
+    context.addIssue({ code: "custom", path: ["startAt"], message: START_IN_PAST_MESSAGE });
+  }
+});
+
 // PATCH /api/events/:id: any field may be left out, but a field that is sent must be valid.
 export const eventUpdateSchema = eventFields.partial();

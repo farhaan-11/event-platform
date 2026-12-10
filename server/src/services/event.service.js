@@ -2,7 +2,7 @@
 // Every query here filters by organizationId, so one org can never touch another org's event (D10).
 
 import mongoose from "mongoose";
-import { EVENT_STATUS, OPTION_FIELD_TYPES } from "@app/shared";
+import { EVENT_STATUS, OPTION_FIELD_TYPES, START_IN_PAST_MESSAGE, isStartInPast } from "@app/shared";
 import Event from "../models/Event.js";
 import { AppError } from "../utils/AppError.js";
 import { slugify } from "../utils/slugify.js";
@@ -147,6 +147,12 @@ export async function updateEvent(eventId, organizationId, changes) {
 
   if (event.status === EVENT_STATUS.CANCELLED) {
     throw new AppError(409, "A cancelled event cannot be edited");
+  }
+
+  // An old event can still be edited, but moving its start into the past is not allowed.
+  const isStartChanged = changes.startAt && new Date(changes.startAt).getTime() !== event.startAt.getTime();
+  if (isStartChanged && isStartInPast(changes.startAt)) {
+    throw new AppError(400, "Please fix the highlighted fields", { startAt: START_IN_PAST_MESSAGE });
   }
 
   // We copy only the fields that were sent. save() then writes only the changed fields,
