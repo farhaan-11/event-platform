@@ -2,9 +2,13 @@ import axios from "axios";
 
 // One axios instance for the whole app.
 // withCredentials: true sends the login cookie with every request.
+// timeout: a request that never answers (server down, lost connection, cold start)
+// would otherwise leave Save/Register buttons spinning forever. 45 seconds covers
+// Render's ~50 s free-plan cold start without quitting on a slow upload.
 export const apiClient = axios.create({
   baseURL: "/api",
   withCredentials: true,
+  timeout: 45000,
 });
 
 // If the cookie expires while the user is working, the next request comes back

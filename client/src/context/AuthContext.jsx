@@ -4,7 +4,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { apiClient, getErrorMessage, setUnauthorizedHandler } from "../api/client.js";
 import Spinner from "../components/ui/Spinner.jsx";
-import ErrorMessage from "../components/ui/ErrorMessage.jsx";
 
 const AuthContext = createContext(null);
 
@@ -33,7 +32,12 @@ export function AuthProvider({ children }) {
       if (isLoggedOutError(error)) {
         setOrganization(null);
       } else {
-        // Server down is not the same as logged out, so we show an error with "Try again".
+        // A down or cold-starting server is not the same as logged out. We keep
+        // organization=null so the login and signup pages can still open — a
+        // ProtectedRoute pushes the user to /login, and that form itself will
+        // say what went wrong when the user tries to log in. We also keep the
+        // error for a small banner above protected pages.
+        setOrganization(null);
         setAuthCheckError(getErrorMessage(error));
       }
     } finally {
@@ -71,19 +75,13 @@ export function AuthProvider({ children }) {
   }
 
   // We wait for the first check, so a logged-in user never sees the login page flash.
+  // The small text helps the visitor on a Render cold start, where the first request can take ~50 s.
   if (isCheckingAuth) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-indigo-600">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 text-indigo-600">
         <Spinner />
+        <p className="text-sm text-slate-500">Loading your workspace…</p>
       </div>
-    );
-  }
-
-  if (authCheckError) {
-    return (
-      <main className="mx-auto max-w-md p-8">
-        <ErrorMessage message={authCheckError} onRetry={checkAuth} />
-      </main>
     );
   }
 
