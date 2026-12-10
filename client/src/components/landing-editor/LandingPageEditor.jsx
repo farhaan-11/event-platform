@@ -17,6 +17,7 @@ import VenueEditor from "./VenueEditor.jsx";
 import FaqsEditor from "./FaqsEditor.jsx";
 import ContactEditor from "./ContactEditor.jsx";
 import ThemeEditor from "./ThemeEditor.jsx";
+import { useUploadTracker } from "../../hooks/useUploadTracker.js";
 import { createSection, getMissingSectionTypes, getSectionTypeLabel } from "./sectionTypes.js";
 
 // Section type → the inputs that edit it. Same idea as sectionComponents in LandingPage.
@@ -40,6 +41,7 @@ function LandingPageEditor({ event, onSave }) {
   const [isSaving, setIsSaving] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [savedMessage, setSavedMessage] = useState("");
+  const { isUploading, handleUploadingChange } = useUploadTracker();
 
   // Every edit goes through here, so we mark the page as changed in one place.
   function changeDraft(newDraft) {
@@ -60,6 +62,24 @@ function LandingPageEditor({ event, onSave }) {
     const newSections = [...draft.sections];
     newSections[sectionIndex] = { ...draft.sections[sectionIndex], title: newTitle };
     changeDraft({ ...draft, sections: newSections });
+  }
+
+  // Image uploads finish later, maybe several at once. Each one must start from the
+  // NEWEST draft, else it would undo the others. So we use setDraft(currentDraft => ...),
+  // and we find the section by its key, because its position may have changed meanwhile.
+  function handleSectionDataUpdate(sectionKey, updateData) {
+    setDraft((currentDraft) => {
+      const newSections = currentDraft.sections.map((section) => {
+        const key = section._id || section.clientKey;
+        if (key !== sectionKey) {
+          return section;
+        }
+        return { ...section, data: updateData(section.data) };
+      });
+      return { ...currentDraft, sections: newSections };
+    });
+    setHasUnsavedChanges(true);
+    setSavedMessage("");
   }
 
   function handleSectionDataChange(sectionIndex, newData) {
@@ -242,6 +262,8 @@ function LandingPageEditor({ event, onSave }) {
                 errors={fieldErrors}
                 errorPath={errorPath}
                 onDataChange={(newData) => handleSectionDataChange(sectionIndex, newData)}
+                onDataUpdate={(updateData) => handleSectionDataUpdate(sectionKey, updateData)}
+                onUploadingChange={handleUploadingChange}
               />
             </section>
           );
@@ -276,7 +298,8 @@ function LandingPageEditor({ event, onSave }) {
         )}
 
         <div className="flex flex-wrap items-center gap-3">
-          <Button isLoading={isSaving} onClick={handleSave}>
+          {/* We wait for uploads to finish, else the new image URL would not be saved. */}
+          <Button isLoading={isSaving} disabled={isUploading} onClick={handleSave}>
             Save landing page
           </Button>
           {hasUnsavedChanges && <span className="text-sm text-amber-600">Unsaved changes</span>}

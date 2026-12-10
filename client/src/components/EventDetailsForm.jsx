@@ -6,6 +6,8 @@ import Input from "./ui/Input.jsx";
 import Textarea from "./ui/Textarea.jsx";
 import Button from "./ui/Button.jsx";
 import ErrorMessage from "./ui/ErrorMessage.jsx";
+import ImageUploadField from "./ui/ImageUploadField.jsx";
+import { useUploadTracker } from "../hooks/useUploadTracker.js";
 
 // The form keeps every value flat (venueName, startTime …), because that is easy to bind to inputs.
 // Before saving we turn it into the shape the API wants (venue: { … }, startAt …).
@@ -27,6 +29,8 @@ export function newEventValues(organization) {
     organizerName: organization.name,
     contactEmail: organization.email,
     contactPhone: organization.phone,
+    bannerUrl: "",
+    logoUrl: "",
   };
 }
 
@@ -50,6 +54,8 @@ export function savedEventValues(event) {
     organizerName: event.organizerName,
     contactEmail: event.contactEmail,
     contactPhone: event.contactPhone,
+    bannerUrl: event.bannerUrl,
+    logoUrl: event.logoUrl,
   };
 }
 
@@ -71,6 +77,8 @@ function toEventDetails(values) {
     organizerName: values.organizerName,
     contactEmail: values.contactEmail,
     contactPhone: values.contactPhone,
+    bannerUrl: values.bannerUrl,
+    logoUrl: values.logoUrl,
   };
 }
 
@@ -110,11 +118,19 @@ function EventDetailsForm({ initialValues, submitLabel, onSave }) {
   const [formError, setFormError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [savedMessage, setSavedMessage] = useState("");
+  const { isUploading, handleUploadingChange } = useUploadTracker();
 
   // One handler for all inputs: the input's "name" says which value to update.
   function handleChange(event) {
     const { name, value } = event.target;
     setValues({ ...values, [name]: value });
+    setSavedMessage("");
+  }
+
+  // Banner and logo give us a URL, not an input event. Uploads finish later, maybe both
+  // at once, so we update from the newest values (currentValues) and never undo other changes.
+  function handleImageChange(fieldName, newUrl) {
+    setValues((currentValues) => ({ ...currentValues, [fieldName]: newUrl }));
     setSavedMessage("");
   }
 
@@ -309,8 +325,30 @@ function EventDetailsForm({ initialValues, submitLabel, onSave }) {
         />
       </div>
 
+      <div className="grid gap-4 sm:grid-cols-2">
+        <ImageUploadField
+          label="Event banner (optional)"
+          id="banner"
+          imageUrl={values.bannerUrl}
+          onImageChange={(newUrl) => handleImageChange("bannerUrl", newUrl)}
+          onUploadingChange={handleUploadingChange}
+          error={fieldErrors.bannerUrl}
+          hint="Shown wide at the top of the event page. JPG, PNG or WEBP, up to 5 MB."
+        />
+        <ImageUploadField
+          label="Event logo (optional)"
+          id="logo"
+          imageUrl={values.logoUrl}
+          onImageChange={(newUrl) => handleImageChange("logoUrl", newUrl)}
+          onUploadingChange={handleUploadingChange}
+          error={fieldErrors.logoUrl}
+          hint="A small square image works best."
+        />
+      </div>
+
       <div className="flex items-center gap-3">
-        <Button type="submit" isLoading={isSaving}>
+        {/* We wait for uploads to finish, else the new image URL would not be saved. */}
+        <Button type="submit" isLoading={isSaving} disabled={isUploading}>
           {submitLabel}
         </Button>
         {savedMessage && <span className="text-sm text-green-700">{savedMessage}</span>}

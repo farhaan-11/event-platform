@@ -1,10 +1,12 @@
 import Textarea from "../ui/Textarea.jsx";
 import Input from "../ui/Input.jsx";
 import Button from "../ui/Button.jsx";
+import ImageUploadField from "../ui/ImageUploadField.jsx";
 
 // Edits an About section: the main text and the list of highlights.
 // errorPath is like "sections.0", so the content error is errors["sections.0.data.content"].
-function AboutEditor({ section, sectionIndex, errors, errorPath, onDataChange }) {
+// onDataUpdate is for image uploads: it takes a function (oldData → newData) and runs it on the newest data.
+function AboutEditor({ section, sectionIndex, errors, errorPath, onDataChange, onDataUpdate, onUploadingChange }) {
   const data = section.data;
 
   function handleContentChange(event) {
@@ -38,6 +40,16 @@ function AboutEditor({ section, sectionIndex, errors, errorPath, onDataChange })
         value={data.content}
         onChange={handleContentChange}
         error={errors[`${errorPath}.data.content`]}
+      />
+
+      <ImageUploadField
+        label="Image (optional)"
+        id={`section-${sectionIndex}-image`}
+        imageUrl={data.imageUrl}
+        onImageChange={(newUrl) => onDataUpdate((oldData) => ({ ...oldData, imageUrl: newUrl }))}
+        onUploadingChange={onUploadingChange}
+        error={errors[`${errorPath}.data.imageUrl`]}
+        hint="Shown above the About text."
       />
 
       <div>

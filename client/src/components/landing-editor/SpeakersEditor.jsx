@@ -1,15 +1,23 @@
 import Input from "../ui/Input.jsx";
 import Textarea from "../ui/Textarea.jsx";
 import Button from "../ui/Button.jsx";
+import ImageUploadField from "../ui/ImageUploadField.jsx";
 
-// photoUrl stays empty here. The photo upload comes in C9.4.
 const emptySpeaker = { name: "", designation: "", bio: "", photoUrl: "" };
 
 // We stop at 20, the same limit as the Zod schema.
 const MAX_SPEAKERS = 20;
 
 // Edits a Speakers / Guests section: a list of people.
-function SpeakersEditor({ section, sectionIndex, errors, errorPath, onDataChange }) {
+// One field of one item, set on the newest data. Image uploads use it (see onDataUpdate).
+function setItemField(oldData, itemIndex, fieldName, newValue) {
+  const newItems = [...oldData.items];
+  newItems[itemIndex] = { ...oldData.items[itemIndex], [fieldName]: newValue };
+  return { ...oldData, items: newItems };
+}
+
+// onDataUpdate is for image uploads: it takes a function (oldData → newData) and runs it on the newest data.
+function SpeakersEditor({ section, sectionIndex, errors, errorPath, onDataChange, onDataUpdate, onUploadingChange }) {
   const items = section.data.items;
 
   function handleItemChange(itemIndex, fieldName, newValue) {
@@ -68,6 +76,17 @@ function SpeakersEditor({ section, sectionIndex, errors, errorPath, onDataChange
               onChange={(event) => handleItemChange(itemIndex, "bio", event.target.value)}
               error={errors[`${errorStart}.bio`]}
             />
+            <div className="mt-3">
+              <ImageUploadField
+                label="Photo (optional)"
+                id={`${idStart}-photo`}
+                imageUrl={speaker.photoUrl}
+                onImageChange={(newUrl) => onDataUpdate((oldData) => setItemField(oldData, itemIndex, "photoUrl", newUrl))}
+                onUploadingChange={onUploadingChange}
+                error={errors[`${errorStart}.photoUrl`]}
+                hint="Without a photo we show the first letter of the name."
+              />
+            </div>
             <Button variant="secondary" className="mt-3" onClick={() => handleRemoveItem(itemIndex)}>
               Remove speaker
             </Button>

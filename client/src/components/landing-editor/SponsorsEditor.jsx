@@ -1,14 +1,22 @@
 import Input from "../ui/Input.jsx";
 import Button from "../ui/Button.jsx";
+import ImageUploadField from "../ui/ImageUploadField.jsx";
 
-// logoUrl stays empty here. The logo upload comes in C9.4.
 const emptySponsor = { name: "", logoUrl: "", website: "" };
 
 // We stop at 20, the same limit as the Zod schema.
 const MAX_SPONSORS = 20;
 
 // Edits a Sponsors section: a list of sponsor names and websites.
-function SponsorsEditor({ section, sectionIndex, errors, errorPath, onDataChange }) {
+// One field of one item, set on the newest data. Image uploads use it (see onDataUpdate).
+function setItemField(oldData, itemIndex, fieldName, newValue) {
+  const newItems = [...oldData.items];
+  newItems[itemIndex] = { ...oldData.items[itemIndex], [fieldName]: newValue };
+  return { ...oldData, items: newItems };
+}
+
+// onDataUpdate is for image uploads: it takes a function (oldData → newData) and runs it on the newest data.
+function SponsorsEditor({ section, sectionIndex, errors, errorPath, onDataChange, onDataUpdate, onUploadingChange }) {
   const items = section.data.items;
 
   function handleItemChange(itemIndex, fieldName, newValue) {
@@ -57,6 +65,17 @@ function SponsorsEditor({ section, sectionIndex, errors, errorPath, onDataChange
                 value={sponsor.website}
                 onChange={(event) => handleItemChange(itemIndex, "website", event.target.value)}
                 error={errors[`${errorStart}.website`]}
+              />
+            </div>
+            <div className="mt-3">
+              <ImageUploadField
+                label="Logo (optional)"
+                id={`${idStart}-logo`}
+                imageUrl={sponsor.logoUrl}
+                onImageChange={(newUrl) => onDataUpdate((oldData) => setItemField(oldData, itemIndex, "logoUrl", newUrl))}
+                onUploadingChange={onUploadingChange}
+                error={errors[`${errorStart}.logoUrl`]}
+                hint="Without a logo we show the sponsor's name."
               />
             </div>
             <Button variant="secondary" className="mt-3" onClick={() => handleRemoveItem(itemIndex)}>
