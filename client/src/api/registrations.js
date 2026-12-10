@@ -56,13 +56,13 @@ async function readBlobError(error) {
   }
 }
 
-// Downloads the participant CSV with the current filters (no paging: every matching row).
+// Downloads the participant file with the current filters (no paging: every matching row).
 // We fetch it with axios instead of a plain link, so an error shows on the page
-// instead of the browser saving the error as a .csv file.
-export async function downloadRegistrationsCsv(eventId, filters, fileName) {
+// instead of the browser saving the error as a .csv or .xlsx file.
+async function downloadRegistrationsFile(eventId, filters, fileName, exportPath) {
   let response;
   try {
-    response = await apiClient.get(`/events/${eventId}/registrations/export.csv`, {
+    response = await apiClient.get(`/events/${eventId}/registrations/${exportPath}`, {
       params: buildFilterParams(filters),
       responseType: "blob",
     });
@@ -81,4 +81,14 @@ export async function downloadRegistrationsCsv(eventId, filters, fileName) {
   link.remove();
   // We free the memory a little later, because some browsers need a moment to start the download.
   setTimeout(() => URL.revokeObjectURL(fileUrl), 1000);
+}
+
+// The plain CSV file (PDF: export participants to CSV).
+export function downloadRegistrationsCsv(eventId, filters, fileName) {
+  return downloadRegistrationsFile(eventId, filters, fileName, "export.csv");
+}
+
+// The formatted Excel file: colored heading, good column widths, phone kept as text.
+export function downloadRegistrationsExcel(eventId, filters, fileName) {
+  return downloadRegistrationsFile(eventId, filters, fileName, "export.xlsx");
 }

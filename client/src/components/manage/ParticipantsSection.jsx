@@ -3,7 +3,11 @@
 
 import { useEffect, useState } from "react";
 import { getErrorMessage } from "../../api/client.js";
-import { getRegistrations, downloadRegistrationsCsv } from "../../api/registrations.js";
+import {
+  getRegistrations,
+  downloadRegistrationsCsv,
+  downloadRegistrationsExcel,
+} from "../../api/registrations.js";
 import { Download } from "lucide-react";
 import Button from "../ui/Button.jsx";
 import Card from "../ui/Card.jsx";
@@ -33,7 +37,8 @@ function ParticipantsSection({ eventId, eventSlug, ticketCategories }) {
 
   const [openRegistrationId, setOpenRegistrationId] = useState(null);
 
-  const [isExporting, setIsExporting] = useState(false);
+  // "" = nothing is downloading, otherwise "csv" or "excel".
+  const [exportingFormat, setExportingFormat] = useState("");
   const [exportError, setExportError] = useState("");
 
   // A new filter starts again from page 1, or we could land on an empty page 5.
@@ -99,15 +104,19 @@ function ParticipantsSection({ eventId, eventSlug, ticketCategories }) {
   }
 
   // The file has the same people as the table: we send the same filters (PDF M9 export).
-  async function handleExport() {
-    setIsExporting(true);
+  async function handleExport(format) {
+    setExportingFormat(format);
     setExportError("");
     try {
-      await downloadRegistrationsCsv(eventId, filters, `${eventSlug}-participants.csv`);
+      if (format === "excel") {
+        await downloadRegistrationsExcel(eventId, filters, `${eventSlug}-participants.xlsx`);
+      } else {
+        await downloadRegistrationsCsv(eventId, filters, `${eventSlug}-participants.csv`);
+      }
     } catch (error) {
       setExportError(getErrorMessage(error));
     } finally {
-      setIsExporting(false);
+      setExportingFormat("");
     }
   }
 
@@ -127,10 +136,26 @@ function ParticipantsSection({ eventId, eventSlug, ticketCategories }) {
           <h2 className="text-base font-semibold text-slate-900">Participants</h2>
           {result && <p className="text-sm text-slate-500">{result.total} in this list</p>}
         </div>
-        <Button variant="secondary" isLoading={isExporting} onClick={handleExport}>
-          <Download className="h-4 w-4" aria-hidden="true" />
-          Export CSV
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="secondary"
+            isLoading={exportingFormat === "csv"}
+            disabled={exportingFormat !== ""}
+            onClick={() => handleExport("csv")}
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            Export CSV
+          </Button>
+          <Button
+            variant="secondary"
+            isLoading={exportingFormat === "excel"}
+            disabled={exportingFormat !== ""}
+            onClick={() => handleExport("excel")}
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            Export Excel
+          </Button>
+        </div>
       </div>
 
       {exportError && (

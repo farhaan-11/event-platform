@@ -81,7 +81,7 @@ controllers/  only read req and send res
 services/     business logic; every DB query filters by organizationId
 models/       Mongoose models for Organization, Event, Registration
 middlewares/  requireAuth, validate (Zod), rateLimiters, errorHandler, upload (multer)
-utils/        AppError, token, password, slugify, emailService, csv, imageType
+utils/        AppError, token, password, slugify, emailService, csv, excel, imageType
 ```
 
 ## Database
@@ -110,7 +110,7 @@ Three MongoDB collections:
 
 **8. Registration.** The public page shows the landing page, a ticket picker and the form. On submit the server checks the ticket belongs to this event, runs `validateAnswers`, rejects a duplicate email, and books the seat in one conditional update (`soldCount < quantity AND registeredCount < maxRegistrations`, then `$inc` both counters). Two people clicking at the same moment can't both get the last seat. The visitor sees a confirmation page and a matching email; an email failure is only logged, never fails the save.
 
-**9. Manage page.** Per-event stats (total, per-category, seats remaining). The full participant list with search by name/email/phone, filter by ticket and date range, and a one-click CSV export. The CSV writes UTF-8 with a BOM so Excel reads Hindi names, quotes every cell, and prefixes any cell starting with `= + - @` so a spreadsheet won't evaluate it as a formula. Event actions on the same page: edit, close, publish/unpublish, cancel and delete.
+**9. Manage page.** Per-event stats (total, per-category, seats remaining). The full participant list with search by name/email/phone, filter by ticket and date range, and one-click CSV and Excel (.xlsx) exports. The Excel file has a colored heading, readable column widths and phone numbers kept as text, because a CSV cannot hold any formatting. The CSV writes UTF-8 with a BOM so Excel reads Hindi names, quotes every cell, and prefixes any cell starting with `= + - @` so a spreadsheet won't evaluate it as a formula. Event actions on the same page: edit, close, publish/unpublish, cancel and delete.
 
 **11. UI/UX.** Responsive at 375, 768 and 1280 px. Every data screen has a loading spinner, an empty state and an error message with a Try again button. Event setup is a five-step stepper (Details → Landing → Form → Tickets → Publish); each step saves on its own.
 
@@ -132,7 +132,7 @@ Three days is a tight window, so I chose to finish every Core module cleanly rat
 - **Renaming a dropdown option** does not rewrite old registrations' stored answers. Rename the options before people start registering, or the old value stays as it was.
 - **Emails from a Gmail sender** may land in spam on Brevo's free plan until the sender domain is verified. The submission uses a verified sender address.
 - **The Render free dyno sleeps** after 15 minutes of idle; the next request takes about 50 seconds to wake up.
-- **CSV export** loads the whole filtered list into memory. Fine for a demo; a real deployment would stream rows.
+- **CSV and Excel exports** load the whole filtered list into memory. Fine for a demo; a real deployment would stream rows.
 - **Client bundle** is above 500 KB; Vite warns at build time. It still ships and works.
 
 ## Assumptions

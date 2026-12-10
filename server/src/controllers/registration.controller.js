@@ -37,3 +37,20 @@ export async function exportRegistrations(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.send(csvText);
 }
+
+// Same idea as the CSV, but the file is a formatted Excel sheet (.xlsx).
+export async function exportRegistrationsExcel(req, res) {
+  const { fileName, excelBuffer } = await registrationService.exportRegistrationsExcel(
+    req.params.id,
+    req.organization._id,
+    req.validatedQuery
+  );
+
+  res.setHeader(
+    "Content-Type",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  );
+  res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
+  res.setHeader("Cache-Control", "no-store");
+  res.send(Buffer.from(excelBuffer));
+}

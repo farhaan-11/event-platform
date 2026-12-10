@@ -10,6 +10,7 @@ import { AppError } from "../utils/AppError.js";
 import { getRegistrationStatus } from "../utils/registrationStatus.js";
 import { createRegistrationCode } from "../utils/registrationCode.js";
 import { buildCsv } from "../utils/csv.js";
+import { buildExcelFile } from "../utils/excel.js";
 import { findVisibleEventBySlug } from "./public.service.js";
 import { getOwnedEvent } from "./event.service.js";
 import { sendEmail } from "../utils/emailService.js";
@@ -512,8 +513,8 @@ function buildCsvRow(registration, questionColumns) {
   return row;
 }
 
-// Returns { fileName, csvText }. The controller only sends it.
-export async function exportRegistrationsCsv(eventId, organizationId, query) {
+// The CSV file and the Excel file share the same rows: a heading row, then one row per person.
+async function buildExportRows(eventId, organizationId, query) {
   const event = await getOwnedEvent(eventId, organizationId);
   const filter = buildRegistrationFilter(event, query);
 
@@ -531,8 +532,25 @@ export async function exportRegistrationsCsv(eventId, organizationId, query) {
     rows.push(buildCsvRow(registration, questionColumns));
   }
 
+  return { event, rows };
+}
+
+// Returns { fileName, csvText }. The controller only sends it.
+export async function exportRegistrationsCsv(eventId, organizationId, query) {
+  const { event, rows } = await buildExportRows(eventId, organizationId, query);
+
   return {
     fileName: `${event.slug}-participants.csv`,
     csvText: buildCsv(rows),
+  };
+}
+
+// Returns { fileName, excelBuffer }. Same people as the CSV, but with colors and column widths.
+export async function exportRegistrationsExcel(eventId, organizationId, query) {
+  const { event, rows } = await buildExportRows(eventId, organizationId, query);
+
+  return {
+    fileName: `${event.slug}-participants.xlsx`,
+    excelBuffer: await buildExcelFile(rows),
   };
 }
