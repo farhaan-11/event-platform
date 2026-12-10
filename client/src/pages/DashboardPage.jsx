@@ -3,11 +3,13 @@ import { Link } from "react-router";
 import { useAuth } from "../context/AuthContext.jsx";
 import { getErrorMessage } from "../api/client.js";
 import { getEvents } from "../api/events.js";
+import { getDashboard } from "../api/dashboard.js";
 import Button from "../components/ui/Button.jsx";
 import ErrorMessage from "../components/ui/ErrorMessage.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import Spinner from "../components/ui/Spinner.jsx";
 import EventRow from "../components/EventRow.jsx";
+import DashboardSummary from "../components/dashboard/DashboardSummary.jsx";
 
 // A link that looks like our primary Button. We use a Link, not a <button>,
 // because clicking it opens another page.
@@ -60,6 +62,7 @@ function DashboardPage() {
   const [logoutError, setLogoutError] = useState("");
 
   const [events, setEvents] = useState([]);
+  const [dashboard, setDashboard] = useState(null);
   const [isLoadingEvents, setIsLoadingEvents] = useState(true);
   const [eventsError, setEventsError] = useState("");
   // "Try again" adds 1 here, and the effect below loads the events again.
@@ -69,11 +72,13 @@ function DashboardPage() {
     // If the user leaves the page before the answer comes, we must not update this page.
     let isPageClosed = false;
 
+    // We load the event list and the dashboard numbers at the same time.
     async function loadEvents() {
       try {
-        const eventList = await getEvents();
+        const [eventList, dashboardData] = await Promise.all([getEvents(), getDashboard()]);
         if (!isPageClosed) {
           setEvents(eventList);
+          setDashboard(dashboardData);
         }
       } catch (error) {
         if (!isPageClosed) {
@@ -169,6 +174,7 @@ function DashboardPage() {
 
       {hasEvents && (
         <>
+          <DashboardSummary dashboard={dashboard} />
           <EventSection title="Upcoming" events={upcomingEvents} emptyText="No upcoming events." />
           <EventSection title="Past" events={pastEvents} emptyText="No past events yet." />
         </>
