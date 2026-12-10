@@ -16,6 +16,7 @@ import SponsorsEditor from "./SponsorsEditor.jsx";
 import VenueEditor from "./VenueEditor.jsx";
 import FaqsEditor from "./FaqsEditor.jsx";
 import ContactEditor from "./ContactEditor.jsx";
+import ThemeEditor from "./ThemeEditor.jsx";
 import { createSection, getMissingSectionTypes, getSectionTypeLabel } from "./sectionTypes.js";
 
 // Section type → the inputs that edit it. Same idea as sectionComponents in LandingPage.
@@ -45,6 +46,10 @@ function LandingPageEditor({ event, onSave }) {
     setDraft(newDraft);
     setHasUnsavedChanges(true);
     setSavedMessage("");
+  }
+
+  function handleThemeChange(newTheme) {
+    changeDraft({ ...draft, theme: newTheme });
   }
 
   function handleHeroChange(fieldName, newValue) {
@@ -146,6 +151,11 @@ function LandingPageEditor({ event, onSave }) {
   return (
     <div className="space-y-8">
       <div className="space-y-6">
+        <section className="rounded-lg border border-gray-200 p-4">
+          <h2 className="mb-3 font-semibold text-gray-800">Page look</h2>
+          <ThemeEditor theme={draft.theme} errors={fieldErrors} onThemeChange={handleThemeChange} />
+        </section>
+
         <section className="rounded-lg border border-gray-200 p-4">
           <h2 className="mb-3 font-semibold text-gray-800">Top of the page</h2>
           <div className="space-y-3">

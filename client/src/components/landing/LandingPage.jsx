@@ -35,7 +35,9 @@ function isSectionEmpty(section) {
   return false;
 }
 
-function LandingPage({ event }) {
+// children = what goes at the very bottom (the public page passes the register form, D14).
+// It sits inside the theme wrapper, so it gets the page's font, color and background too.
+function LandingPage({ event, children }) {
   const { theme, hero, sections } = event.landingPage;
 
   // We share the color through a CSS variable, so any child can use text-(--page-primary).
@@ -68,6 +70,8 @@ function LandingPage({ event }) {
 
         return <SectionComponent key={section._id} section={section} event={event} />;
       })}
+
+      {children}
     </div>
   );
 }

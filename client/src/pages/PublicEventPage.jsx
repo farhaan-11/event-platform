@@ -199,13 +199,19 @@ function PublicEventPage() {
         </p>
       )}
 
-      <LandingPage event={event} />
-
-      {/* The form is always at the bottom of the page (D14). */}
-      <section id="register" className="mx-auto max-w-xl px-4 py-10">
-        <h2 className="mb-4 text-2xl font-bold text-gray-800">Register</h2>
-        <RegistrationBox event={event} registration={registration} onSeatsChanged={refreshSeats} />
-      </section>
+      {/* The form is always at the bottom of the page (D14), inside the page theme. */}
+      <LandingPage event={event}>
+        <section id="register" className="border-t border-gray-200 py-10 dark:border-gray-700">
+          <div className="mx-auto max-w-xl px-4">
+            <h2 className="mb-4 text-2xl font-bold text-(--page-primary)">Register</h2>
+            {/* The form inputs are made for a light page. A white card keeps them easy to
+                read on a dark theme too. */}
+            <div className="rounded-lg bg-white p-4 text-gray-800 sm:p-6">
+              <RegistrationBox event={event} registration={registration} onSeatsChanged={refreshSeats} />
+            </div>
+          </div>
+        </section>
+      </LandingPage>
     </main>
   );
 }
