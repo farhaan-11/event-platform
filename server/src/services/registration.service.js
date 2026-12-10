@@ -332,6 +332,16 @@ function buildSearchConditions(search) {
     conditions.push({ phone: new RegExp(escapeRegex(phoneSearch), "i") });
   }
 
+  // A pasted number like "+91 (98765) 43210" has extra symbols or a country code.
+  // We also search the digits only, and the last 10 digits (the number without +91).
+  const digitsOnly = search.replace(/\D/g, "");
+  if (digitsOnly.length > 0 && digitsOnly !== phoneSearch) {
+    conditions.push({ phone: new RegExp(digitsOnly) });
+  }
+  if (digitsOnly.length > 10) {
+    conditions.push({ phone: new RegExp(digitsOnly.slice(-10)) });
+  }
+
   return conditions;
 }
 
@@ -455,7 +465,7 @@ function buildQuestionColumns(formFields, registrations) {
   }
 
   for (const registration of registrations) {
-    for (const answer of registration.answers) {
+    for (const answer of registration.answers || []) {
       if (!knownFieldIds.has(answer.fieldId)) {
         // "(removed)" tells the organizer this question is no longer on the form.
         columns.push({ fieldId: answer.fieldId, header: `${answer.label} (removed)` });
@@ -470,7 +480,7 @@ function buildQuestionColumns(formFields, registrations) {
 // One registration → one CSV row, with the answers in the column order.
 function buildCsvRow(registration, questionColumns) {
   const answerByFieldId = new Map();
-  for (const answer of registration.answers) {
+  for (const answer of registration.answers || []) {
     answerByFieldId.set(answer.fieldId, answer.value);
   }
 

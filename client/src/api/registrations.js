@@ -79,5 +79,6 @@ export async function downloadRegistrationsCsv(eventId, filters, fileName) {
   document.body.appendChild(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(fileUrl);
+  // We free the memory a little later, because some browsers need a moment to start the download.
+  setTimeout(() => URL.revokeObjectURL(fileUrl), 1000);
 }

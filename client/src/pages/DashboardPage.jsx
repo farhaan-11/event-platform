@@ -24,7 +24,9 @@ function splitEvents(events) {
   const pastEvents = [];
 
   for (const event of events) {
-    if (new Date(event.endAt) >= now) {
+    // A cancelled event is never upcoming, even if its date is in the future.
+    const isCancelled = event.status === "cancelled";
+    if (!isCancelled && new Date(event.endAt) >= now) {
       upcomingEvents.push(event);
     } else {
       pastEvents.push(event);

@@ -117,7 +117,7 @@ function ParticipantDetailModal({ eventId, registrationId, onClose }) {
             <h3 className="mb-1 text-sm font-semibold text-gray-700">Answers</h3>
             {/* Each answer shows the label it had when the person registered (D6). */}
             <dl>
-              {registration.answers.map((answer) => (
+              {(registration.answers || []).map((answer) => (
                 <DetailLine key={answer.fieldId} label={answer.label} value={formatAnswerValue(answer.value)} />
               ))}
             </dl>

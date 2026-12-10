@@ -31,7 +31,7 @@ async function getCounts(organizationId) {
 // The latest registrations across all events, newest first, with the event's name.
 async function getRecentRegistrations(organizationId) {
   const registrations = await Registration.find({ organizationId: organizationId })
-    .sort({ createdAt: -1 })
+    .sort({ createdAt: -1, _id: -1 })
     .limit(RECENT_REGISTRATIONS_LIMIT)
     .select("registrationCode name email ticketCategoryName eventId createdAt")
     .lean();

@@ -14,6 +14,7 @@ function ParticipantFilters({ searchText, filters, ticketCategories, onSearchTex
         label="Search"
         type="search"
         placeholder="Name, email or phone"
+        maxLength={100}
         value={searchText}
         onChange={(event) => onSearchTextChange(event.target.value)}
         className="lg:col-span-2"
