@@ -124,6 +124,7 @@ function SignupPage() {
             name="name"
             icon={Building2}
             autoComplete="organization"
+            maxLength={100}
             value={values.name}
             onChange={handleChange}
             error={fieldErrors.name}
@@ -160,6 +161,8 @@ function SignupPage() {
             icon={Lock}
             autoComplete="new-password"
             placeholder="At least 8 characters"
+            maxLength={100}
+            hint="Use 8 or more characters. Spaces count too."
             value={values.password}
             onChange={handleChange}
             error={fieldErrors.password}
@@ -177,6 +180,8 @@ function SignupPage() {
             id="description"
             name="description"
             rows={2}
+            maxLength={1000}
+            hint={`${values.description.length} / 1000`}
             value={values.description}
             onChange={handleChange}
             error={fieldErrors.description}

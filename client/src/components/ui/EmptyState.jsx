@@ -2,7 +2,7 @@
 // "icon" (optional) is a lucide icon component. "action" is optional, e.g. a "Create event" button.
 function EmptyState({ title, message, action, icon: Icon }) {
   return (
-    <div className="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center">
+    <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
       {Icon && (
         <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-600">
           <Icon className="h-6 w-6" aria-hidden="true" />

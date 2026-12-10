@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SearchX } from "lucide-react";
 import { useParams } from "react-router";
 import { getErrorMessage } from "../api/client.js";
 import { getPublicEvent } from "../api/public.js";
@@ -71,7 +72,7 @@ function PublicEventPage() {
 
   if (isLoading) {
     return (
-      <main className="flex justify-center p-12 text-indigo-600">
+      <main className="flex min-h-screen items-center justify-center text-indigo-600">
         <Spinner />
       </main>
     );
@@ -79,15 +80,15 @@ function PublicEventPage() {
 
   if (isNotFound) {
     return (
-      <main className="mx-auto max-w-md p-8">
-        <EmptyState title="Event not found" message="This event does not exist or is not public." />
+      <main className="mx-auto flex min-h-screen max-w-md items-center p-8">
+        <EmptyState icon={SearchX} title="Event not found" message="This event does not exist or is not public." />
       </main>
     );
   }
 
   if (loadError) {
     return (
-      <main className="mx-auto max-w-md p-8">
+      <main className="mx-auto flex min-h-screen max-w-md items-center p-8">
         <ErrorMessage message={loadError} onRetry={handleRetry} />
       </main>
     );

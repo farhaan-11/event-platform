@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SearchX } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { ArrowLeft, CalendarDays, Check, Clock, Copy, MapPin, Ticket, Video } from "lucide-react";
 import { getErrorMessage } from "../api/client.js";
@@ -98,7 +99,7 @@ function ConfirmationPage() {
 
   if (isLoading) {
     return (
-      <main className="flex justify-center p-12 text-indigo-600">
+      <main className="flex min-h-screen items-center justify-center text-indigo-600">
         <Spinner />
       </main>
     );
@@ -106,15 +107,15 @@ function ConfirmationPage() {
 
   if (isNotFound) {
     return (
-      <main className="mx-auto max-w-md p-8">
-        <EmptyState title="Registration not found" message="Please check the link and try again." />
+      <main className="mx-auto flex min-h-screen max-w-md items-center p-8">
+        <EmptyState icon={SearchX} title="Registration not found" message="Please check the link and try again." />
       </main>
     );
   }
 
   if (loadError) {
     return (
-      <main className="mx-auto max-w-md p-8">
+      <main className="mx-auto flex min-h-screen max-w-md items-center p-8">
         <ErrorMessage message={loadError} onRetry={handleRetry} />
       </main>
     );

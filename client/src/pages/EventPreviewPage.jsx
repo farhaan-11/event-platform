@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
+import { ArrowLeft, Eye, SearchX } from "lucide-react";
 import { getErrorMessage } from "../api/client.js";
 import { getEventPreview } from "../api/events.js";
 import LandingPage from "../components/landing/LandingPage.jsx";
@@ -14,14 +15,22 @@ function PreviewBar({ eventId, event }) {
   const isPublished = event.status === "published";
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 bg-gray-900 px-4 py-3 text-sm text-white">
-      <p>
-        <span className="font-semibold">Preview</span> · Shows the last saved version.{" "}
-        {isPublished ? "Live at " : "After you publish, visitors see it at "}
+    <div className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 bg-slate-900 px-4 py-2.5 text-sm text-white shadow-lg">
+      <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-semibold text-slate-900">
+          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+          Preview
+        </span>
+        <span className="text-slate-300">Shows the last saved version.</span>
+        <span className="text-slate-400">{isPublished ? "Live at" : "After you publish:"}</span>
         <span className="break-all font-medium">{publicUrl}</span>
       </p>
-      <Link to={`/events/${eventId}/setup`} className="font-medium text-indigo-300 hover:underline">
-        ← Back to setup
+      <Link
+        to={`/events/${eventId}/setup`}
+        className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 font-medium text-white hover:bg-white/20"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        Back to setup
       </Link>
     </div>
   );
@@ -81,7 +90,7 @@ function EventPreviewPage() {
 
   if (isLoading) {
     return (
-      <main className="flex justify-center p-12 text-indigo-600">
+      <main className="flex min-h-screen items-center justify-center text-indigo-600">
         <Spinner />
       </main>
     );
@@ -89,15 +98,15 @@ function EventPreviewPage() {
 
   if (isNotFound) {
     return (
-      <main className="mx-auto max-w-md p-8">
-        <EmptyState title="Event not found" message="This event does not exist or is not yours." />
+      <main className="mx-auto flex min-h-screen max-w-md items-center p-8">
+        <EmptyState icon={SearchX} title="Event not found" message="This event does not exist or is not yours." />
       </main>
     );
   }
 
   if (loadError) {
     return (
-      <main className="mx-auto max-w-md p-8">
+      <main className="mx-auto flex min-h-screen max-w-md items-center p-8">
         <ErrorMessage message={loadError} onRetry={handleRetry} />
       </main>
     );
