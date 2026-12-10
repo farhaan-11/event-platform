@@ -42,4 +42,10 @@ export const env = {
   awsS3Bucket: process.env.AWS_S3_BUCKET,
   awsAccessKeyId: process.env.AWS_ACCESS_KEY_ID,
   awsSecretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+  // Email (Brevo). All three are optional. The email service checks that they
+  // are all set before it sends, and silently skips otherwise (so a dev with
+  // no key can still run registrations locally).
+  emailApiKey: process.env.EMAIL_API_KEY || "",
+  emailFrom: process.env.EMAIL_FROM || "",
+  emailFromName: process.env.EMAIL_FROM_NAME || "Event Platform",
 };
