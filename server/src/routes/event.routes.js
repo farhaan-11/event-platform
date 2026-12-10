@@ -21,6 +21,9 @@ import {
   updateTickets,
   publishEvent,
   unpublishEvent,
+  closeRegistrations,
+  reopenRegistrations,
+  cancelEvent,
   getEventStats,
   getEventPreview,
 } from "../controllers/event.controller.js";
@@ -39,9 +42,12 @@ router.delete("/:id", deleteEvent);
 router.put("/:id/landing-page", validateBody(landingPageSchema), updateLandingPage);
 router.put("/:id/form", validateBody(formFieldsSchema), updateFormFields);
 router.put("/:id/tickets", validateBody(ticketsSchema), updateTickets);
-// No body for these two: the server decides everything.
+// No body for these actions: the server decides everything.
 router.post("/:id/publish", publishEvent);
 router.post("/:id/unpublish", unpublishEvent);
+router.post("/:id/close-registrations", closeRegistrations);
+router.post("/:id/reopen-registrations", reopenRegistrations);
+router.post("/:id/cancel", cancelEvent);
 router.get("/:id/stats", getEventStats);
 // The page as visitors will see it, also for drafts. Only the owner can open it.
 router.get("/:id/preview", getEventPreview);

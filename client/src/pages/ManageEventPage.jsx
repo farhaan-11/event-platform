@@ -9,6 +9,7 @@ import { getEventStats } from "../api/registrations.js";
 import { formatDateTime } from "../utils/dateTime.js";
 import EventStatusBadge from "../components/EventStatusBadge.jsx";
 import StatsCards from "../components/manage/StatsCards.jsx";
+import EventActions from "../components/manage/EventActions.jsx";
 import ParticipantsSection from "../components/manage/ParticipantsSection.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import ErrorMessage from "../components/ui/ErrorMessage.jsx";
@@ -101,6 +102,7 @@ function ManageEventPage() {
   }
 
   const isPublished = event.status === "published";
+  const isCancelled = event.status === "cancelled";
 
   return (
     <main className="mx-auto max-w-5xl p-4 sm:p-8">
@@ -122,11 +124,16 @@ function ManageEventPage() {
               View public page
             </a>
           )}
-          <Link to={`/events/${eventId}/setup`} className={secondaryLinkClasses}>
-            Edit event
-          </Link>
+          {/* A cancelled event is read-only (A4), so we hide the edit link. */}
+          {!isCancelled && (
+            <Link to={`/events/${eventId}/setup`} className={secondaryLinkClasses}>
+              Edit event
+            </Link>
+          )}
         </div>
       </header>
+
+      <EventActions event={event} onEventChange={setEvent} />
 
       <StatsCards stats={stats} />
 
