@@ -80,8 +80,27 @@ function removeUnusedOptions(field) {
 
 const checkedFormField = formField.superRefine(checkOptions).transform(removeUnusedOptions);
 
-export const formFieldsSchema = z.object({
-  formFields: z
-    .array(checkedFormField, { error: "Form fields are required" })
-    .max(MAX_FIELDS, `You can add at most ${MAX_FIELDS} fields`),
-});
+// Two questions cannot have the same label, else the organizer and the CSV cannot tell them apart.
+// We compare without case, so "Phone" and "phone" count as the same.
+function checkUniqueLabels(formData, context) {
+  const seenLabels = new Set();
+  formData.formFields.forEach((field, index) => {
+    const lowerLabel = field.label.toLowerCase();
+    if (seenLabels.has(lowerLabel)) {
+      context.addIssue({
+        code: "custom",
+        path: ["formFields", index, "label"],
+        message: "Another question already has this label",
+      });
+    }
+    seenLabels.add(lowerLabel);
+  });
+}
+
+export const formFieldsSchema = z
+  .object({
+    formFields: z
+      .array(checkedFormField, { error: "Form fields are required" })
+      .max(MAX_FIELDS, `You can add at most ${MAX_FIELDS} fields`),
+  })
+  .superRefine(checkUniqueLabels);
