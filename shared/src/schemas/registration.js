@@ -61,12 +61,21 @@ export const registrationListQuerySchema = z
     ticketCategoryId: z.preprocess(emptyToUndefined, objectIdField.optional()),
     from: z.preprocess(emptyToUndefined, dateOnlyField.optional()),
     to: z.preprocess(emptyToUndefined, dateOnlyField.optional()),
-    page: z.coerce.number().int("Page must be a whole number").min(1, "Page must be at least 1").default(1),
-    limit: z.coerce
-      .number()
-      .int("Limit must be a whole number")
-      .min(1, "Limit must be at least 1")
-      .max(LIST_MAX_LIMIT, `Limit can be at most ${LIST_MAX_LIMIT}`)
-      .default(LIST_DEFAULT_LIMIT),
+    // "?page=" or "?limit=" (empty box in the URL) means "use the default", the
+    // same as leaving the parameter out. Without preprocess, z.coerce.number()
+    // would turn "" into 0 and fail .min(1) with a 400.
+    page: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int("Page must be a whole number").min(1, "Page must be at least 1").default(1)
+    ),
+    limit: z.preprocess(
+      emptyToUndefined,
+      z.coerce
+        .number()
+        .int("Limit must be a whole number")
+        .min(1, "Limit must be at least 1")
+        .max(LIST_MAX_LIMIT, `Limit can be at most ${LIST_MAX_LIMIT}`)
+        .default(LIST_DEFAULT_LIMIT)
+    ),
   })
   .refine(isDateRangeInOrder, { path: ["to"], message: "The end date must be on or after the start date" });
