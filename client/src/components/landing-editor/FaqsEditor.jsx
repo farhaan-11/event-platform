@@ -31,7 +31,7 @@ function FaqsEditor({ section, sectionIndex, errors, errorPath, onDataChange }) 
   return (
     <div className="space-y-3">
       {items.length === 0 && (
-        <p className="text-sm text-gray-500">No questions yet. An empty section is hidden on the event page.</p>
+        <p className="text-sm text-slate-500">No questions yet. An empty section is hidden on the event page.</p>
       )}
 
       {items.map((faq, itemIndex) => {
@@ -39,7 +39,7 @@ function FaqsEditor({ section, sectionIndex, errors, errorPath, onDataChange }) 
         const errorStart = `${errorPath}.data.items.${itemIndex}`;
 
         return (
-          <div key={itemIndex} className="rounded-md border border-gray-200 p-3">
+          <div key={itemIndex} className="rounded-lg border border-slate-200 bg-slate-50/60 p-3">
             <Input
               label="Question"
               id={`${idStart}-question`}

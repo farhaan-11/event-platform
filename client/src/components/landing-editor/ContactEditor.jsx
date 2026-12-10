@@ -9,7 +9,7 @@ function ContactEditor({ section, sectionIndex, errors, errorPath, onDataChange 
 
   return (
     <div className="space-y-2">
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-slate-500">
         The organizer name, email and phone from Step 1 are shown here automatically.
       </p>
       <Textarea

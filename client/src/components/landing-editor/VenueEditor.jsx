@@ -10,7 +10,7 @@ function VenueEditor({ section, sectionIndex, errors, errorPath, onDataChange })
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-slate-500">
         The venue address (or the online link) from Step 1 is shown here automatically.
       </p>
       <Input

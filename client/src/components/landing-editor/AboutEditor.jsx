@@ -53,7 +53,7 @@ function AboutEditor({ section, sectionIndex, errors, errorPath, onDataChange, o
       />
 
       <div>
-        <p className="mb-1 text-sm font-medium text-gray-700">Highlights</p>
+        <p className="mb-1 text-sm font-medium text-slate-700">Highlights</p>
         <div className="space-y-2">
           {data.highlights.map((highlight, highlightIndex) => (
             <div key={highlightIndex} className="flex items-start gap-2">

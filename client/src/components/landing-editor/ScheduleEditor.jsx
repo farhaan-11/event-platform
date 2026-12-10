@@ -28,7 +28,7 @@ function ScheduleEditor({ section, sectionIndex, errors, errorPath, onDataChange
   return (
     <div className="space-y-3">
       {items.length === 0 && (
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-slate-500">
           No items yet. An empty schedule is hidden on the event page.
         </p>
       )}
@@ -38,8 +38,8 @@ function ScheduleEditor({ section, sectionIndex, errors, errorPath, onDataChange
         const errorStart = `${errorPath}.data.items.${itemIndex}`;
 
         return (
-          <div key={itemIndex} className="rounded-md border border-gray-200 p-3">
-            <div className="grid gap-3 sm:grid-cols-[8rem_1fr]">
+          <div key={itemIndex} className="rounded-lg border border-slate-200 bg-slate-50/60 p-3">
+            <div className="grid gap-3 @md:grid-cols-[8rem_1fr]">
               <Input
                 label="Time"
                 id={`${idStart}-time`}
