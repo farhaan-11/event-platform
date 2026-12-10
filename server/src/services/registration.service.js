@@ -250,8 +250,10 @@ export async function registerForEvent(slug, submitData) {
   }
 
   // 5. Save the registration. If it fails, we give the seat back (D4).
+  // The try covers only the save. Once the registration is saved, the seat must stay taken.
+  let registration;
   try {
-    const registration = await saveWithNewCode({
+    registration = await saveWithNewCode({
       eventId: event._id,
       organizationId: event.organizationId._id,
       ticketCategoryId: ticketId,
@@ -261,19 +263,6 @@ export async function registerForEvent(slug, submitData) {
       phone: getAnswerByKey(event, values, "phone"),
       answers: buildAnswerList(event, values),
     });
-
-    // 6. The confirmation email (D9). sendEmail never throws: a mail failure
-    // only logs a warning, so a mail outage can never undo a seat we just saved.
-    if (registration.email) {
-      const { subject, html } = confirmationEmail({
-        registration: registration,
-        event: event,
-        organization: event.organizationId,
-      });
-      await sendEmail({ to: registration.email, subject: subject, html: html });
-    }
-
-    return { registrationCode: registration.registrationCode };
   } catch (error) {
     await releaseSeat(event._id, ticketId);
 
@@ -282,6 +271,29 @@ export async function registerForEvent(slug, submitData) {
       throw new AppError(409, DUPLICATE_EMAIL_MESSAGE);
     }
     throw error;
+  }
+
+  // 6. The confirmation email (D9). We do not wait for it, so a slow mail provider
+  // never makes the visitor wait. Any failure is only logged.
+  sendConfirmationEmail(registration, event);
+
+  return { registrationCode: registration.registrationCode };
+}
+
+// Builds and sends the confirmation mail. It never throws, so it cannot undo a saved registration.
+async function sendConfirmationEmail(registration, event) {
+  try {
+    if (!registration.email) {
+      return;
+    }
+    const { subject, html } = confirmationEmail({
+      registration: registration,
+      event: event,
+      organization: event.organizationId,
+    });
+    await sendEmail({ to: registration.email, subject: subject, html: html });
+  } catch (error) {
+    console.error("Confirmation email failed:", error.message || error);
   }
 }
 

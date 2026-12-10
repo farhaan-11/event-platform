@@ -1,7 +1,7 @@
 // The "Register" part at the bottom of the event page (D14): tickets + form, or why it is closed.
 // The public page and the organizer's preview both use it, so the preview matches the live page (D20).
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { CLOSED_REASONS } from "@app/shared";
 import { registerForEvent } from "../../api/public.js";
@@ -55,6 +55,14 @@ function RegistrationBox({ event, registration, isPreview, onSeatsChanged }) {
   // Only in the preview: shown when every answer passed the checks.
   const [previewMessage, setPreviewMessage] = useState("");
 
+  // After the seat numbers reload, a ticket that just sold out must not stay selected.
+  useEffect(() => {
+    const selectedTicket = event.tickets.find((ticket) => ticket._id === selectedTicketId);
+    if (selectedTicket && selectedTicket.remaining <= 0) {
+      setSelectedTicketId("");
+    }
+  }, [event.tickets, selectedTicketId]);
+
   function handleTicketSelect(ticketId) {
     setSelectedTicketId(ticketId);
     setTicketError("");
@@ -78,9 +86,11 @@ function RegistrationBox({ event, registration, isPreview, onSeatsChanged }) {
       const registrationCode = await registerForEvent(event.slug, selectedTicketId, answers);
       navigate(`/event/${event.slug}/confirmed/${registrationCode}`);
     } catch (error) {
-      // 409 = sold out, closed or already registered. The seat numbers on screen may be old,
-      // so we load them again. The form keeps the visitor's answers.
-      if (error.response && error.response.status === 409) {
+      // 409 = sold out, closed or already registered. 400 = the organizer changed the form
+      // or tickets meanwhile. The page data may be old, so we load it again.
+      // The form keeps the visitor's answers.
+      const status = error.response?.status;
+      if (status === 409 || status === 400) {
         onSeatsChanged();
       }
       // DynamicForm shows the server's message under the button.

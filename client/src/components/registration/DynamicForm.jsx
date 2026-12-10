@@ -4,7 +4,7 @@
 
 import { useState } from "react";
 import { validateAnswers } from "@app/shared";
-import { getErrorMessage } from "../../api/client.js";
+import { getErrorMessage, getServerFieldErrors } from "../../api/client.js";
 import Input from "../ui/Input.jsx";
 import Textarea from "../ui/Textarea.jsx";
 import Button from "../ui/Button.jsx";
@@ -226,6 +226,11 @@ function DynamicForm({ formFields, submitLabel = "Register", onSubmit, successMe
       await onSubmit(result.values);
       setIsSubmitted(true);
     } catch (error) {
+      // The server names the wrong fields by id, so we show each message under its input.
+      const serverFieldErrors = getServerFieldErrors(error);
+      if (serverFieldErrors) {
+        setErrors(serverFieldErrors);
+      }
       setFormError(getErrorMessage(error));
     } finally {
       setIsSubmitting(false);

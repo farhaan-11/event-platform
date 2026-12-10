@@ -44,10 +44,18 @@ function escapeHtml(text) {
 
 function buildVenueLine(event) {
   if (event.mode === "online") {
-    return "Online event";
+    if (!event.onlineUrl) {
+      return "Online event";
+    }
+    // The link is escaped, and the schema only allows http(s) links.
+    const safeUrl = escapeHtml(event.onlineUrl);
+    return `Online event: <a href="${safeUrl}">${safeUrl}</a>`;
   }
-  if (event.venue) {
-    return escapeHtml(event.venue);
+  // The venue is an object { name, address, city }. We join the parts that are filled in.
+  const venue = event.venue || {};
+  const parts = [venue.name, venue.address, venue.city].filter(Boolean);
+  if (parts.length > 0) {
+    return escapeHtml(parts.join(", "));
   }
   return "Venue to be announced";
 }

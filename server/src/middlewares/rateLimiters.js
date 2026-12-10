@@ -22,6 +22,9 @@ export const authRateLimit = rateLimit({
 export const registerRateLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
+  // Failed tries (wrong answers, sold out) do not use up the limit, so many
+  // real attendees on one college Wi-Fi are not blocked. Saved registrations still count.
+  skipFailedRequests: true,
   standardHeaders: "draft-8",
   legacyHeaders: false,
   handler: sendTooManyRequests,
