@@ -7,6 +7,32 @@ export const apiClient = axios.create({
   withCredentials: true,
 });
 
+// If the cookie expires while the user is working, the next request comes back
+// as 401 (or 403 for a deactivated org). We let AuthContext hook into this with
+// setUnauthorizedHandler, so the whole app can clear its state and redirect to
+// /login — without each page having to handle it on its own.
+let unauthorizedHandler = null;
+
+export function setUnauthorizedHandler(handler) {
+  unauthorizedHandler = handler;
+}
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error.response?.status;
+    const url = error.config?.url || "";
+    // /auth/me returns 401 when nobody is logged in (that is the initial check),
+    // and /auth/login returns 401 on wrong credentials — neither should log the
+    // user out. We skip the whole /auth prefix to keep this simple.
+    const isAuthEndpoint = url.startsWith("/auth/");
+    if ((status === 401 || status === 403) && !isAuthEndpoint && unauthorizedHandler) {
+      unauthorizedHandler();
+    }
+    return Promise.reject(error);
+  }
+);
+
 // We turn any axios error into one message we can show on screen.
 export function getErrorMessage(error) {
   const serverMessage = error.response?.data?.error?.message;

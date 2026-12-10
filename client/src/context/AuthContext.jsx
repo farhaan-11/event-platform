@@ -2,7 +2,7 @@
 // Any page can read it with: const { organization, login, logout } = useAuth();
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { apiClient, getErrorMessage } from "../api/client.js";
+import { apiClient, getErrorMessage, setUnauthorizedHandler } from "../api/client.js";
 import Spinner from "../components/ui/Spinner.jsx";
 import ErrorMessage from "../components/ui/ErrorMessage.jsx";
 
@@ -44,6 +44,14 @@ export function AuthProvider({ children }) {
   // We check once when the app opens.
   useEffect(() => {
     checkAuth();
+  }, []);
+
+  // If any API call comes back as 401 or 403 later (the cookie expired, or the
+  // org was deactivated), we clear the logged-in state. ProtectedRoute then
+  // sends the user to /login on the next render.
+  useEffect(() => {
+    setUnauthorizedHandler(() => setOrganization(null));
+    return () => setUnauthorizedHandler(null);
   }, []);
 
   // login, signup and logout throw on failure, so the page can show the error.
