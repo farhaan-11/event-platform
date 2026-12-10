@@ -12,6 +12,8 @@ import { createRegistrationCode } from "../utils/registrationCode.js";
 import { buildCsv } from "../utils/csv.js";
 import { findVisibleEventBySlug } from "./public.service.js";
 import { getOwnedEvent } from "./event.service.js";
+import { sendEmail } from "../utils/emailService.js";
+import { confirmationEmail } from "../utils/emailTemplates.js";
 
 const DUPLICATE_KEY_CODE = 11000;
 const MAX_CODE_TRIES = 3;
@@ -260,7 +262,16 @@ export async function registerForEvent(slug, submitData) {
       answers: buildAnswerList(event, values),
     });
 
-    // 6. The confirmation email is sent here in C11.3 (D9).
+    // 6. The confirmation email (D9). sendEmail never throws: a mail failure
+    // only logs a warning, so a mail outage can never undo a seat we just saved.
+    if (registration.email) {
+      const { subject, html } = confirmationEmail({
+        registration: registration,
+        event: event,
+        organization: event.organizationId,
+      });
+      await sendEmail({ to: registration.email, subject: subject, html: html });
+    }
 
     return { registrationCode: registration.registrationCode };
   } catch (error) {
