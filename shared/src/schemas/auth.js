@@ -33,5 +33,8 @@ export const signupSchema = z.object({
 // Login only checks that both fields are filled. We never tell which one was wrong.
 export const loginSchema = z.object({
   email: emailField,
-  password: z.string({ error: "Password is required" }).min(1, "Password is required"),
+  password: z
+    .string({ error: "Password is required" })
+    .min(1, "Password is required")
+    .max(100, "Password is too long"),
 });

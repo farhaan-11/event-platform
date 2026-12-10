@@ -18,7 +18,8 @@ export function createToken(organizationId) {
 // Returns the organization id, or null if the token is broken, changed or expired.
 export function readToken(token) {
   try {
-    const payload = jwt.verify(token, env.jwtSecret);
+    // We accept only HS256, the algorithm we sign with.
+    const payload = jwt.verify(token, env.jwtSecret, { algorithms: ["HS256"] });
     return payload.organizationId;
   } catch {
     return null;

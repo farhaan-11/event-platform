@@ -7,10 +7,12 @@ function sendTooManyRequests(req, res) {
   sendError(res, 429, "Too many attempts. Please try again in 15 minutes.");
 }
 
-// We allow 10 signup/login tries per IP in 15 minutes, to slow down password guessing.
+// We allow 10 failed signup/login tries per IP in 15 minutes, to slow down password guessing.
+// Successful requests are not counted, so many real users behind one network are not blocked.
 export const authRateLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
+  skipSuccessfulRequests: true,
   standardHeaders: "draft-8",
   legacyHeaders: false,
   handler: sendTooManyRequests,
