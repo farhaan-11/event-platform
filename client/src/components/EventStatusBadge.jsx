@@ -1,10 +1,12 @@
 // The small coloured "Draft" / "Published" / "Cancelled" label.
 // The dashboard row and the Manage page both use it, so the colours stay the same.
 
-const statusStyles = {
-  draft: "bg-gray-100 text-gray-700",
-  published: "bg-green-100 text-green-700",
-  cancelled: "bg-red-100 text-red-700",
+import Badge from "./ui/Badge.jsx";
+
+const statusTones = {
+  draft: "amber",
+  published: "green",
+  cancelled: "red",
 };
 
 const statusLabels = {
@@ -14,11 +16,7 @@ const statusLabels = {
 };
 
 function EventStatusBadge({ status }) {
-  return (
-    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusStyles[status]}`}>
-      {statusLabels[status]}
-    </span>
-  );
+  return <Badge tone={statusTones[status]}>{statusLabels[status]}</Badge>;
 }
 
 export default EventStatusBadge;

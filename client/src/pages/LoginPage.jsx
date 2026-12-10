@@ -3,6 +3,8 @@ import { Link } from "react-router";
 import { loginSchema, getFieldErrors } from "@app/shared";
 import { useAuth } from "../context/AuthContext.jsx";
 import { getErrorMessage, getServerFieldErrors } from "../api/client.js";
+import { Lock, Mail } from "lucide-react";
+import AuthLayout from "../components/AuthLayout.jsx";
 import Input from "../components/ui/Input.jsx";
 import Button from "../components/ui/Button.jsx";
 import ErrorMessage from "../components/ui/ErrorMessage.jsx";
@@ -50,9 +52,18 @@ function LoginPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md p-8">
-      <h1 className="mb-6 text-2xl font-bold text-gray-800">Log in</h1>
-
+    <AuthLayout
+      title="Welcome back"
+      subtitle="Log in to manage your events."
+      footer={
+        <>
+          New here?{" "}
+          <Link to="/signup" className="font-medium text-indigo-600 hover:underline">
+            Create an account
+          </Link>
+        </>
+      }
+    >
       {/* noValidate: we show our own error messages instead of the browser's popups. */}
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {formError && <ErrorMessage message={formError} />}
@@ -62,7 +73,9 @@ function LoginPage() {
           id="email"
           name="email"
           type="email"
+          icon={Mail}
           autoComplete="email"
+          placeholder="you@company.com"
           value={values.email}
           onChange={handleChange}
           error={fieldErrors.email}
@@ -72,24 +85,18 @@ function LoginPage() {
           id="password"
           name="password"
           type="password"
+          icon={Lock}
           autoComplete="current-password"
           value={values.password}
           onChange={handleChange}
           error={fieldErrors.password}
         />
 
-        <Button type="submit" isLoading={isSubmitting} className="w-full">
+        <Button type="submit" variant="gradient" isLoading={isSubmitting} className="w-full">
           Log in
         </Button>
       </form>
-
-      <p className="mt-6 text-center text-sm text-gray-600">
-        New here?{" "}
-        <Link to="/signup" className="font-medium text-indigo-600 hover:underline">
-          Create an account
-        </Link>
-      </p>
-    </main>
+    </AuthLayout>
   );
 }
 

@@ -3,6 +3,8 @@ import { Link } from "react-router";
 import { signupSchema, getFieldErrors } from "@app/shared";
 import { useAuth } from "../context/AuthContext.jsx";
 import { getErrorMessage, getServerFieldErrors } from "../api/client.js";
+import { Building2, Lock, Mail, Phone } from "lucide-react";
+import AuthLayout from "../components/AuthLayout.jsx";
 import Input from "../components/ui/Input.jsx";
 import Textarea from "../components/ui/Textarea.jsx";
 import ImageInput from "../components/ui/ImageInput.jsx";
@@ -98,83 +100,94 @@ function SignupPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md p-8">
-      <h1 className="mb-6 text-2xl font-bold text-gray-800">Create your organization account</h1>
-
+    <AuthLayout
+      title="Create your organization account"
+      subtitle="Set up your account and publish your first event today."
+      formWidthClass="max-w-2xl"
+      footer={
+        <>
+          Already have an account?{" "}
+          <Link to="/login" className="font-medium text-indigo-600 hover:underline">
+            Log in
+          </Link>
+        </>
+      }
+    >
       {/* noValidate: we show our own error messages instead of the browser's popups. */}
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {formError && <ErrorMessage message={formError} />}
 
-        <Input
-          label="Organization name"
-          id="name"
-          name="name"
-          autoComplete="organization"
-          value={values.name}
-          onChange={handleChange}
-          error={fieldErrors.name}
-        />
-        <Input
-          label="Email"
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          value={values.email}
-          onChange={handleChange}
-          error={fieldErrors.email}
-        />
-        <Input
-          label="Phone"
-          id="phone"
-          name="phone"
-          type="tel"
-          autoComplete="tel"
-          placeholder="+91 98765 43210"
-          value={values.phone}
-          onChange={handleChange}
-          error={fieldErrors.phone}
-        />
-        <Input
-          label="Password"
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          placeholder="At least 8 characters"
-          value={values.password}
-          onChange={handleChange}
-          error={fieldErrors.password}
-        />
-        <ImageInput
-          label="Logo (optional)"
-          id="logo"
-          file={logoFile}
-          onFileChange={handleLogoChange}
-          error={fieldErrors.logo}
-          hint="JPG, PNG or WEBP, up to 5 MB"
-        />
-        <Textarea
-          label="Description (optional)"
-          id="description"
-          name="description"
-          value={values.description}
-          onChange={handleChange}
-          error={fieldErrors.description}
-        />
+        <div className="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
+          <Input
+            label="Organization name"
+            id="name"
+            name="name"
+            icon={Building2}
+            autoComplete="organization"
+            value={values.name}
+            onChange={handleChange}
+            error={fieldErrors.name}
+          />
+          <Input
+            label="Email"
+            id="email"
+            name="email"
+            type="email"
+            icon={Mail}
+            autoComplete="email"
+            placeholder="you@company.com"
+            value={values.email}
+            onChange={handleChange}
+            error={fieldErrors.email}
+          />
+          <Input
+            label="Phone"
+            id="phone"
+            name="phone"
+            type="tel"
+            icon={Phone}
+            autoComplete="tel"
+            placeholder="+91 98765 43210"
+            value={values.phone}
+            onChange={handleChange}
+            error={fieldErrors.phone}
+          />
+          <Input
+            label="Password"
+            id="password"
+            name="password"
+            type="password"
+            icon={Lock}
+            autoComplete="new-password"
+            placeholder="At least 8 characters"
+            value={values.password}
+            onChange={handleChange}
+            error={fieldErrors.password}
+          />
+          <ImageInput
+            label="Logo (optional)"
+            id="logo"
+            file={logoFile}
+            onFileChange={handleLogoChange}
+            error={fieldErrors.logo}
+            hint="JPG, PNG or WEBP, up to 5 MB"
+          />
+          <Textarea
+            label="Description (optional)"
+            id="description"
+            name="description"
+            rows={2}
+            value={values.description}
+            onChange={handleChange}
+            error={fieldErrors.description}
+          />
+        </div>
 
-        <Button type="submit" isLoading={isSubmitting} className="w-full">
+        <Button type="submit" variant="gradient" isLoading={isSubmitting} className="w-full">
           Create account
         </Button>
       </form>
-
-      <p className="mt-6 text-center text-sm text-gray-600">
-        Already have an account?{" "}
-        <Link to="/login" className="font-medium text-indigo-600 hover:underline">
-          Log in
-        </Link>
-      </p>
-    </main>
+    </AuthLayout>
   );
 }
 

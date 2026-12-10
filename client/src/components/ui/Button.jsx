@@ -1,9 +1,17 @@
 import Spinner from "./Spinner.jsx";
 
 const variantClasses = {
-  primary: "bg-indigo-600 text-white hover:bg-indigo-700",
-  secondary: "bg-white text-gray-800 border border-gray-300 hover:bg-gray-50",
-  danger: "bg-red-600 text-white hover:bg-red-700",
+  primary: "bg-brand-600 text-white shadow-sm hover:bg-brand-700",
+  secondary: "border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50",
+  danger: "bg-red-600 text-white shadow-sm hover:bg-red-700",
+  ghost: "text-gray-600 hover:bg-gray-100 hover:text-gray-900",
+  gradient:
+    "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/30 hover:from-indigo-700 hover:to-violet-700",
+};
+
+const sizeClasses = {
+  medium: "min-h-10 px-4 py-2 text-sm",
+  small: "min-h-8 px-3 py-1.5 text-xs",
 };
 
 // A button with a loading state.
@@ -11,6 +19,7 @@ const variantClasses = {
 function Button({
   children,
   variant = "primary",
+  size = "medium",
   type = "button",
   isLoading = false,
   disabled = false,
@@ -19,8 +28,8 @@ function Button({
 }) {
   const isDisabled = disabled || isLoading;
   const baseClasses =
-    "inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60";
-  const classes = `${baseClasses} ${variantClasses[variant]} ${className}`;
+    "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+  const classes = `${baseClasses} ${sizeClasses[size]} ${variantClasses[variant]} ${className}`;
 
   return (
     <button type={type} disabled={isDisabled} className={classes} {...otherProps}>

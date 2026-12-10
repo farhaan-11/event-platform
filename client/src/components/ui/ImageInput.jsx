@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import { ImagePlus, X } from "lucide-react";
 import { ALLOWED_IMAGE_TYPES } from "@app/shared";
 
-// A file picker for one image, with a small preview and an error message.
+// A picker for one image: a dashed box that opens the file chooser, with a preview and an error message.
 // The parent keeps the chosen File and gets it back through onFileChange(file or null).
 function ImageInput({ label, id, file, onFileChange, error, hint }) {
   const [previewUrl, setPreviewUrl] = useState("");
@@ -32,38 +33,55 @@ function ImageInput({ label, id, file, onFileChange, error, hint }) {
     event.target.value = "";
   }
 
+  let borderClass = "border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/40";
+  if (error) {
+    borderClass = "border-red-400 bg-red-50/40";
+  }
+
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium text-gray-700">
-        {label}
-      </label>
+      <span className="mb-1.5 block text-sm font-medium text-slate-700">{label}</span>
 
-      <div className="flex items-center gap-4">
-        {previewUrl && (
-          <img src={previewUrl} alt="Preview" className="h-16 w-16 rounded-md border object-cover" />
+      {/* The whole box is a label, so a click anywhere opens the file chooser. */}
+      <label
+        htmlFor={id}
+        className={`flex cursor-pointer items-center gap-3 rounded-lg border border-dashed bg-white p-3 transition ${borderClass}`}
+      >
+        {previewUrl ? (
+          <img src={previewUrl} alt="Preview" className="h-12 w-12 shrink-0 rounded-lg border border-slate-200 object-cover" />
+        ) : (
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400">
+            <ImagePlus className="h-5 w-5" aria-hidden="true" />
+          </span>
         )}
+
+        <span className="min-w-0 flex-1 text-sm">
+          <span className="block truncate font-medium text-slate-700">
+            {file ? file.name : "Click to upload"}
+          </span>
+          {hint && <span className="block text-xs text-slate-500">{hint}</span>}
+        </span>
 
         <input
           id={id}
           type="file"
           accept={ALLOWED_IMAGE_TYPES.join(",")}
           onChange={handleChange}
-          className="text-sm text-gray-700 file:mr-3 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-indigo-700 hover:file:bg-indigo-100"
+          className="sr-only"
         />
+      </label>
 
-        {file && (
-          <button
-            type="button"
-            onClick={() => onFileChange(null)}
-            className="text-sm text-gray-500 hover:text-red-600"
-          >
-            Remove
-          </button>
-        )}
-      </div>
-
-      {hint && !error && <p className="mt-1 text-xs text-gray-500">{hint}</p>}
-      {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+      {file && (
+        <button
+          type="button"
+          onClick={() => onFileChange(null)}
+          className="mt-1.5 inline-flex items-center gap-1 text-xs text-slate-500 hover:text-red-600"
+        >
+          <X className="h-3 w-3" aria-hidden="true" />
+          Remove image
+        </button>
+      )}
+      {error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}
     </div>
   );
 }
