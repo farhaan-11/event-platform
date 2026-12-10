@@ -86,11 +86,12 @@ function RegistrationBox({ event, registration, isPreview, onSeatsChanged }) {
       const registrationCode = await registerForEvent(event.slug, selectedTicketId, answers);
       navigate(`/event/${event.slug}/confirmed/${registrationCode}`);
     } catch (error) {
-      // 409 = sold out, closed or already registered. 400 = the organizer changed the form
-      // or tickets meanwhile. The page data may be old, so we load it again.
-      // The form keeps the visitor's answers.
+      // 409 means the event state changed (sold out, closed or already
+      // registered), so the seat counts and status need a fresh read. A 400 is
+      // a per-field answer error — DynamicForm handles it on its own, and
+      // reloading here would clobber those field errors.
       const status = error.response?.status;
-      if (status === 409 || status === 400) {
+      if (status === 409) {
         onSeatsChanged();
       }
       // DynamicForm shows the server's message under the button.
