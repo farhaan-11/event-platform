@@ -41,6 +41,7 @@ export const emailField = z
   .trim()
   .toLowerCase()
   .min(1, "Email is required")
+  .max(254, "Email is too long")
   .email("Enter a valid email");
 
 // We save the phone without spaces and dashes.

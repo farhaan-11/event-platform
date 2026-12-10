@@ -68,7 +68,7 @@ function LandingPage({ event, children }) {
           return null;
         }
 
-        return <SectionComponent key={section._id} section={section} event={event} />;
+        return <SectionComponent key={section._id || section.clientKey} section={section} event={event} />;
       })}
 
       {children}

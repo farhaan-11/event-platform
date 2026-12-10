@@ -60,8 +60,10 @@ function checkNumber(value) {
   if (typeof value !== "number" && typeof value !== "string") {
     return { error: "Enter a valid number" };
   }
+  // We accept only plain decimals like "21" or "-3.5", not "0x1F" or "1e5".
+  const isPlainNumber = /^-?\d+(\.\d+)?$/.test(String(value).trim());
   const number = Number(value);
-  if (!Number.isFinite(number)) {
+  if (!isPlainNumber || !Number.isFinite(number)) {
     return { error: "Enter a valid number" };
   }
   return { value: number };

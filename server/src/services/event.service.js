@@ -2,7 +2,7 @@
 // Every query here filters by organizationId, so one org can never touch another org's event (D10).
 
 import mongoose from "mongoose";
-import { EVENT_STATUS } from "@app/shared";
+import { EVENT_STATUS, OPTION_FIELD_TYPES } from "@app/shared";
 import Event from "../models/Event.js";
 import { AppError } from "../utils/AppError.js";
 import { slugify } from "../utils/slugify.js";
@@ -203,13 +203,19 @@ function buildFormField(sentField, savedField) {
     type = savedField.type;
   }
 
+  // Only dropdown, radio and checkbox keep options. Any other type saves none.
+  let options = [];
+  if (OPTION_FIELD_TYPES.includes(type)) {
+    options = sentField.options;
+  }
+
   return {
     _id: savedField._id,
     key: savedField.key,
     label: sentField.label,
     type: type,
     required: sentField.required,
-    options: sentField.options,
+    options: options,
     isSystem: false,
   };
 }
@@ -232,13 +238,15 @@ export async function updateFormFields(eventId, organizationId, sentFields) {
 
   const newFields = [];
   for (const sentField of sentFields) {
-    let savedField = savedFieldsById.get(sentField._id);
+    // Saved ids are lowercase text, so we lowercase the sent id before the lookup.
+    const sentId = String(sentField._id || "").toLowerCase();
+    let savedField = savedFieldsById.get(sentId);
     // An unknown id, or an id sent twice, is treated as a new field.
-    if (savedField && usedIds.has(sentField._id)) {
+    if (savedField && usedIds.has(sentId)) {
       savedField = undefined;
     }
     if (savedField) {
-      usedIds.add(sentField._id);
+      usedIds.add(sentId);
     }
     newFields.push(buildFormField(sentField, savedField));
   }

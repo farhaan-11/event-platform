@@ -299,13 +299,18 @@ function EventSetupPage() {
         />
       )}
 
-      {/* Leaving this step drops unsaved edits: the editor starts again from the saved page. */}
-      {activeStep === "landing-page" && isEventSaved && (
-        <LandingPageEditor key={event._id} event={event} onSave={handleLandingPageSave} />
+      {/* These two editors stay mounted and are only hidden, so unsaved edits
+          are not lost when the organizer clicks another step tab. */}
+      {isEventSaved && (
+        <div className={activeStep === "landing-page" ? "" : "hidden"}>
+          <LandingPageEditor key={event._id} event={event} onSave={handleLandingPageSave} />
+        </div>
       )}
 
-      {activeStep === "form" && isEventSaved && (
-        <FormBuilder key={event._id} event={event} onSave={handleFormSave} />
+      {isEventSaved && (
+        <div className={activeStep === "form" ? "" : "hidden"}>
+          <FormBuilder key={event._id} event={event} onSave={handleFormSave} />
+        </div>
       )}
 
       {activeStep === "tickets" && isEventSaved && (
