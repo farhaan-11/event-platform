@@ -11,12 +11,20 @@ import Button from "../ui/Button.jsx";
 import ErrorMessage from "../ui/ErrorMessage.jsx";
 import AboutEditor from "./AboutEditor.jsx";
 import ScheduleEditor from "./ScheduleEditor.jsx";
+import SpeakersEditor from "./SpeakersEditor.jsx";
+import SponsorsEditor from "./SponsorsEditor.jsx";
+import VenueEditor from "./VenueEditor.jsx";
+import FaqsEditor from "./FaqsEditor.jsx";
 import ContactEditor from "./ContactEditor.jsx";
 
 // Section type → the inputs that edit it. Same idea as sectionComponents in LandingPage.
 const sectionEditors = {
   about: AboutEditor,
   schedule: ScheduleEditor,
+  speakers: SpeakersEditor,
+  sponsors: SponsorsEditor,
+  venue: VenueEditor,
+  faqs: FaqsEditor,
   contact: ContactEditor,
 };
 

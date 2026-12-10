@@ -5,6 +5,10 @@ import "./fonts.js";
 import HeroSection from "./HeroSection.jsx";
 import AboutSection from "./AboutSection.jsx";
 import ScheduleSection from "./ScheduleSection.jsx";
+import SpeakersSection from "./SpeakersSection.jsx";
+import SponsorsSection from "./SponsorsSection.jsx";
+import VenueSection from "./VenueSection.jsx";
+import FaqsSection from "./FaqsSection.jsx";
 import ContactSection from "./ContactSection.jsx";
 
 // Section type → the component that draws it (D15).
@@ -12,6 +16,10 @@ import ContactSection from "./ContactSection.jsx";
 const sectionComponents = {
   about: AboutSection,
   schedule: ScheduleSection,
+  speakers: SpeakersSection,
+  sponsors: SponsorsSection,
+  venue: VenueSection,
+  faqs: FaqsSection,
   contact: ContactSection,
 };
 
@@ -23,7 +31,7 @@ function isSectionEmpty(section) {
   if (section.data.items) {
     return section.data.items.length === 0;
   }
-  // Contact always has the organizer's details, so it is never empty.
+  // Venue and Contact always show the event's own details, so they are never empty.
   return false;
 }
 

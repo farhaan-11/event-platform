@@ -57,6 +57,53 @@ const scheduleData = z.object({
   items: z.array(scheduleItem).max(30, "You can add at most 30 schedule items").default([]),
 });
 
+// A website link that may be empty. Only http and https, so "javascript:..." can never be saved.
+function optionalWebLink(label) {
+  return z
+    .string()
+    .trim()
+    .max(500, `${label} can be at most 500 characters`)
+    .refine((text) => text === "" || isWebLink(text), `${label} must be a valid link (https://...)`)
+    .default("");
+}
+
+const speakerItem = z.object({
+  name: requiredText("Name", 100),
+  designation: optionalText("Designation", 100),
+  bio: optionalText("Bio", 500),
+  photoUrl: optionalImageLink,
+});
+
+const speakersData = z.object({
+  items: z.array(speakerItem).max(20, "You can add at most 20 speakers").default([]),
+});
+
+const sponsorItem = z.object({
+  name: requiredText("Name", 100),
+  logoUrl: optionalImageLink,
+  website: optionalWebLink("Website"),
+});
+
+const sponsorsData = z.object({
+  items: z.array(sponsorItem).max(20, "You can add at most 20 sponsors").default([]),
+});
+
+const faqItem = z.object({
+  question: requiredText("Question", 200),
+  answer: requiredText("Answer", 1000),
+});
+
+const faqsData = z.object({
+  items: z.array(faqItem).max(20, "You can add at most 20 questions").default([]),
+});
+
+// Venue shows the event's own address or online link from Step 1 (D16).
+// The organizer can add a map link and a note, e.g. "Gate 2, near the parking".
+const venueData = z.object({
+  mapUrl: optionalWebLink("Map link"),
+  notes: optionalText("Notes", 500),
+});
+
 // Contact shows the event's own organizer name, email and phone (D16).
 // The organizer can only add a short note here.
 const contactData = z.object({
@@ -75,12 +122,16 @@ function sectionOf(type, dataSchema) {
 }
 
 // "type" decides which data schema Zod uses (D15).
-// For now we allow the Must sections. Speakers, sponsors, venue and FAQs come in a later chunk.
+// All 7 section types from the PDF (SECTION_TYPES in constants).
 const sectionSchema = z.discriminatedUnion(
   "type",
   [
     sectionOf("about", aboutData),
     sectionOf("schedule", scheduleData),
+    sectionOf("speakers", speakersData),
+    sectionOf("sponsors", sponsorsData),
+    sectionOf("venue", venueData),
+    sectionOf("faqs", faqsData),
     sectionOf("contact", contactData),
   ],
   { error: "This section type is not supported" }
