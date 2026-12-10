@@ -76,3 +76,8 @@ export function formatDateTime(isoDate) {
     minute: "2-digit",
   });
 }
+
+// Today's date in IST as "2026-12-20", for the min value of date inputs.
+export function getTodayDate() {
+  return splitDateTime(new Date().toISOString()).date;
+}

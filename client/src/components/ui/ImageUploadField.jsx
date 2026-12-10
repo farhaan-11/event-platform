@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ImagePlus, X } from "lucide-react";
 import { ALLOWED_IMAGE_TYPES } from "@app/shared";
 import { uploadImage } from "../../api/uploads.js";
 import { getErrorMessage } from "../../api/client.js";
@@ -69,16 +70,38 @@ function ImageUploadField({ label, id, imageUrl, onImageChange, onUploadingChang
   // Our own upload error first, then an error from the form (e.g. from the server).
   const shownError = uploadError || error;
 
+  let borderClass = "border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/40";
+  if (shownError) {
+    borderClass = "border-red-400 bg-red-50/40";
+  }
+
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium text-gray-700">
-        {label}
-      </label>
+      <span className="mb-1.5 block text-sm font-medium text-slate-700">{label}</span>
 
-      <div className="flex flex-wrap items-center gap-4">
-        {imageUrl && (
-          <img src={imageUrl} alt="" className="h-16 w-16 rounded-md border border-gray-200 object-cover" />
+      {/* The whole box is a label, so a click anywhere opens the file chooser. */}
+      <label
+        htmlFor={id}
+        className={`flex cursor-pointer items-center gap-3 rounded-lg border border-dashed bg-white p-3 transition ${borderClass}`}
+      >
+        {imageUrl ? (
+          <img src={imageUrl} alt="" className="h-14 w-14 shrink-0 rounded-lg border border-slate-200 object-cover" />
+        ) : (
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400">
+            <ImagePlus className="h-5 w-5" aria-hidden="true" />
+          </span>
         )}
+
+        <span className="min-w-0 flex-1 text-sm">
+          {isUploading ? (
+            <span className="flex items-center gap-2 font-medium text-slate-600">
+              <Spinner size="small" /> Uploading…
+            </span>
+          ) : (
+            <span className="block font-medium text-slate-700">{imageUrl ? "Change image" : "Click to upload"}</span>
+          )}
+          {hint && <span className="mt-0.5 block text-xs text-slate-500">{hint}</span>}
+        </span>
 
         <input
           id={id}
@@ -86,24 +109,21 @@ function ImageUploadField({ label, id, imageUrl, onImageChange, onUploadingChang
           accept={ALLOWED_IMAGE_TYPES.join(",")}
           disabled={isUploading}
           onChange={handleFileChange}
-          className="text-sm text-gray-700 file:mr-3 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-indigo-700 hover:file:bg-indigo-100"
+          className="sr-only"
         />
+      </label>
 
-        {isUploading && (
-          <span className="flex items-center gap-2 text-sm text-gray-500">
-            <Spinner size="small" /> Uploading…
-          </span>
-        )}
-
-        {imageUrl && !isUploading && (
-          <button type="button" onClick={handleRemove} className="text-sm text-gray-500 hover:text-red-600">
-            Remove
-          </button>
-        )}
-      </div>
-
-      {hint && !shownError && <p className="mt-1 text-xs text-gray-500">{hint}</p>}
-      {shownError && <p className="mt-1 text-sm text-red-600">{shownError}</p>}
+      {imageUrl && !isUploading && (
+        <button
+          type="button"
+          onClick={handleRemove}
+          className="mt-1.5 inline-flex items-center gap-1 text-xs text-slate-500 hover:text-red-600"
+        >
+          <X className="h-3 w-3" aria-hidden="true" />
+          Remove image
+        </button>
+      )}
+      {shownError && <p className="mt-1.5 text-sm text-red-600">{shownError}</p>}
     </div>
   );
 }
