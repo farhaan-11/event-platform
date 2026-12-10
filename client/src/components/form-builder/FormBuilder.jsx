@@ -4,7 +4,8 @@
 import { useState } from "react";
 import { formFieldsSchema, getFieldErrors } from "@app/shared";
 import { getErrorMessage, getServerFieldErrors } from "../../api/client.js";
-import Button from "../ui/Button.jsx";
+import { Plus } from "lucide-react";
+import SaveBar from "../ui/SaveBar.jsx";
 import ErrorMessage from "../ui/ErrorMessage.jsx";
 import FormFieldRow from "./FormFieldRow.jsx";
 import DynamicForm from "../registration/DynamicForm.jsx";
@@ -97,53 +98,71 @@ function FormBuilder({ event, onSave }) {
   const canAddField = draftFields.length < MAX_FIELDS;
 
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-gray-500">
-        Choose what participants fill in when they register. Full Name and Email are always asked.
-      </p>
+    <div>
+      {/* Two columns on a wide screen: the questions on the left, the live form on the right. */}
+      <div className="grid gap-6 @container 2xl:grid-cols-2">
+        <div className="space-y-3">
+          <p className="text-sm text-slate-500">
+            Choose what participants fill in when they register. Full Name and Email are always asked.
+          </p>
 
-      {draftFields.map((field, fieldIndex) => (
-        <FormFieldRow
-          key={field._id || `new-${fieldIndex}`}
-          field={field}
-          fieldIndex={fieldIndex}
-          errors={fieldErrors}
-          onChange={(newField) => handleFieldChange(fieldIndex, newField)}
-          onRemove={() => handleRemoveField(fieldIndex)}
-        />
-      ))}
+          {draftFields.map((field, fieldIndex) => (
+            <div key={field._id || `new-${fieldIndex}`} className="@container">
+              <FormFieldRow
+                field={field}
+                fieldIndex={fieldIndex}
+                errors={fieldErrors}
+                onChange={(newField) => handleFieldChange(fieldIndex, newField)}
+                onRemove={() => handleRemoveField(fieldIndex)}
+              />
+            </div>
+          ))}
 
-      {fieldErrors.formFields && <p className="text-sm text-red-600">{fieldErrors.formFields}</p>}
+          {fieldErrors.formFields && <p className="text-sm text-red-600">{fieldErrors.formFields}</p>}
 
-      {canAddField && (
-        <Button variant="secondary" onClick={handleAddField}>
-          + Add field
-        </Button>
-      )}
+          {canAddField ? (
+            <button
+              type="button"
+              onClick={handleAddField}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white py-3 text-sm font-medium text-slate-600 transition-colors hover:border-indigo-400 hover:bg-indigo-50/50 hover:text-indigo-700"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Add a question
+            </button>
+          ) : (
+            <p className="text-xs text-slate-500">You reached the limit of {MAX_FIELDS} questions.</p>
+          )}
+        </div>
 
-      <div className="flex flex-wrap items-center gap-3 border-t border-gray-200 pt-4">
-        <Button isLoading={isSaving} onClick={handleSave}>
-          Save form
-        </Button>
-        {hasUnsavedChanges && <span className="text-sm text-amber-600">Unsaved changes</span>}
-        {savedMessage && <span className="text-sm text-green-600">{savedMessage}</span>}
-      </div>
-      {formError && <ErrorMessage message={formError} />}
-
-      <div className="pt-4">
-        <h2 className="mb-1 font-semibold text-gray-800">Preview</h2>
-        <p className="mb-3 text-sm text-gray-500">
-          This is the form participants will see. Try it: errors show the same way.
-        </p>
-        <div className="rounded-lg border border-gray-200 p-4">
-          <DynamicForm
-            formFields={getPreviewFields(draftFields)}
-            submitLabel="Try submit"
-            onSubmit={handlePreviewSubmit}
-            successMessage="Looks good. Nothing was sent, this is only a preview."
-          />
+        <div className="2xl:sticky 2xl:top-6 2xl:self-start">
+          <h3 className="text-sm font-semibold text-slate-900">Live preview</h3>
+          <p className="mb-3 text-xs text-slate-500">
+            This is the form participants will see. Try it: errors show the same way.
+          </p>
+          <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 sm:p-5">
+            <DynamicForm
+              formFields={getPreviewFields(draftFields)}
+              submitLabel="Try submit"
+              onSubmit={handlePreviewSubmit}
+              successMessage="Looks good. Nothing was sent, this is only a preview."
+            />
+          </div>
         </div>
       </div>
+
+      {formError && (
+        <div className="mt-6">
+          <ErrorMessage message={formError} />
+        </div>
+      )}
+
+      <SaveBar
+        label="Save form"
+        onClick={handleSave}
+        isLoading={isSaving}
+        hasUnsavedChanges={hasUnsavedChanges}
+        savedMessage={savedMessage}
+      />
     </div>
   );
 }

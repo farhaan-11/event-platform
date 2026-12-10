@@ -1,27 +1,40 @@
+import {
+  AlignLeft,
+  Calendar,
+  CheckSquare,
+  ChevronDownSquare,
+  CircleDot,
+  Hash,
+  Lock,
+  Mail,
+  Phone,
+  Trash2,
+  Type,
+} from "lucide-react";
 import { OPTION_FIELD_TYPES } from "@app/shared";
 import Input from "../ui/Input.jsx";
-import Button from "../ui/Button.jsx";
+import Select from "../ui/Select.jsx";
 import OptionsEditor from "./OptionsEditor.jsx";
 
 // All 9 types the organizer can pick (PDF Module 5), in the order shown in the list.
 const builderTypes = [
-  { value: "text", label: "Short text" },
-  { value: "textarea", label: "Long text" },
-  { value: "email", label: "Email" },
-  { value: "phone", label: "Phone" },
-  { value: "number", label: "Number" },
-  { value: "date", label: "Date" },
-  { value: "dropdown", label: "Dropdown" },
-  { value: "radio", label: "Radio (pick one)" },
-  { value: "checkbox", label: "Checkbox (pick many)" },
+  { value: "text", label: "Short text", icon: Type },
+  { value: "textarea", label: "Long text", icon: AlignLeft },
+  { value: "email", label: "Email", icon: Mail },
+  { value: "phone", label: "Phone", icon: Phone },
+  { value: "number", label: "Number", icon: Hash },
+  { value: "date", label: "Date", icon: Calendar },
+  { value: "dropdown", label: "Dropdown", icon: ChevronDownSquare },
+  { value: "radio", label: "Radio (pick one)", icon: CircleDot },
+  { value: "checkbox", label: "Checkbox (pick many)", icon: CheckSquare },
 ];
 
-function getTypeName(type) {
+function getBuilderType(type) {
   const builderType = builderTypes.find((item) => item.value === type);
   if (builderType) {
-    return builderType.label;
+    return builderType;
   }
-  return type;
+  return builderTypes[0];
 }
 
 function needsOptions(type) {
@@ -33,6 +46,8 @@ function needsOptions(type) {
 function FormFieldRow({ field, fieldIndex, errors, onChange, onRemove }) {
   const idStart = `form-field-${fieldIndex}`;
   const errorStart = `formFields.${fieldIndex}`;
+  const builderType = getBuilderType(field.type);
+  const TypeIcon = builderType.icon;
 
   // Phone (a field with a key) keeps its type, so registrations can copy the number (A12).
   const isTypeLocked = field.isSystem || Boolean(field.key);
@@ -49,76 +64,86 @@ function FormFieldRow({ field, fieldIndex, errors, onChange, onRemove }) {
   }
 
   return (
-    <div className="rounded-md border border-gray-200 p-3">
-      {field.isSystem && (
-        <p className="mb-2 text-xs font-semibold uppercase text-gray-400">
-          🔒 Locked: every registration needs this field
-        </p>
-      )}
+    <div className="flex gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+        <TypeIcon className="h-4 w-4" aria-hidden="true" />
+      </span>
 
-      <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
-        <Input
-          label="Question"
-          id={`${idStart}-label`}
-          placeholder="e.g. College name"
-          value={field.label}
-          disabled={field.isSystem}
-          onChange={(event) => onChange({ ...field, label: event.target.value })}
-          error={errors[`${errorStart}.label`]}
-        />
+      <div className="min-w-0 flex-1 space-y-3">
+        {field.isSystem && (
+          <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+            <Lock className="h-3 w-3" aria-hidden="true" />
+            Locked: every registration needs this field
+          </p>
+        )}
 
-        <div>
-          <label htmlFor={`${idStart}-type`} className="mb-1 block text-sm font-medium text-gray-700">
-            Type
-          </label>
-          {isTypeLocked && (
-            <p id={`${idStart}-type`} className="rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
-              {getTypeName(field.type)}
-            </p>
-          )}
-          {!isTypeLocked && (
-            <select
+        <div className="grid gap-3 @lg:grid-cols-[1fr_12rem]">
+          <Input
+            label="Question"
+            id={`${idStart}-label`}
+            placeholder="e.g. College name"
+            maxLength={100}
+            value={field.label}
+            disabled={field.isSystem}
+            onChange={(event) => onChange({ ...field, label: event.target.value })}
+            error={errors[`${errorStart}.label`]}
+          />
+
+          {isTypeLocked ? (
+            <div>
+              <span className="mb-1.5 block text-sm font-medium text-slate-700">Type</span>
+              <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">
+                {builderType.label}
+              </p>
+            </div>
+          ) : (
+            <Select
+              label="Type"
               id={`${idStart}-type`}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
               value={field.type}
               onChange={(event) => handleTypeChange(event.target.value)}
             >
-              {builderTypes.map((builderType) => (
-                <option key={builderType.value} value={builderType.value}>
-                  {builderType.label}
+              {builderTypes.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
         </div>
-      </div>
 
-      {needsOptions(field.type) && (
-        <OptionsEditor
-          options={field.options}
-          idStart={idStart}
-          errorStart={errorStart}
-          errors={errors}
-          onChange={(newOptions) => onChange({ ...field, options: newOptions })}
-        />
-      )}
-
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <label className="flex items-center gap-2 text-sm text-gray-700">
-          <input
-            type="checkbox"
-            checked={field.required}
-            disabled={field.isSystem}
-            onChange={(event) => onChange({ ...field, required: event.target.checked })}
+        {needsOptions(field.type) && (
+          <OptionsEditor
+            options={field.options}
+            idStart={idStart}
+            errorStart={errorStart}
+            errors={errors}
+            onChange={(newOptions) => onChange({ ...field, options: newOptions })}
           />
-          Required
-        </label>
-
-        {!field.isSystem && (
-          <Button variant="secondary" onClick={onRemove}>
-            Remove
-          </Button>
         )}
+
+        <div className="flex items-center justify-between gap-3">
+          <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
+            <input
+              type="checkbox"
+              checked={field.required}
+              disabled={field.isSystem}
+              onChange={(event) => onChange({ ...field, required: event.target.checked })}
+            />
+            Required
+          </label>
+
+          {!field.isSystem && (
+            <button
+              type="button"
+              onClick={onRemove}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm text-slate-500 hover:bg-red-50 hover:text-red-600"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Remove
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

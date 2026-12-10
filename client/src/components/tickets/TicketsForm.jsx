@@ -7,9 +7,23 @@ import { ticketsSchema, getFieldErrors } from "@app/shared";
 import { getErrorMessage, getServerFieldErrors } from "../../api/client.js";
 import { joinDateAndTime, splitDateTime } from "../../utils/dateTime.js";
 import Input from "../ui/Input.jsx";
-import Button from "../ui/Button.jsx";
+import { Plus } from "lucide-react";
+import SaveBar from "../ui/SaveBar.jsx";
 import ErrorMessage from "../ui/ErrorMessage.jsx";
 import TicketRow from "./TicketRow.jsx";
+import { blockNonDigitKeys } from "../../utils/numberInput.js";
+
+// An event date as text in Indian time, e.g. "20 Dec 2026, 6:00 pm".
+function formatEventDate(isoDate) {
+  return new Date(isoDate).toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
 
 // The same limit as the Zod schema.
 const MAX_CATEGORIES = 10;
@@ -156,6 +170,13 @@ function TicketsForm({ event, onSave }) {
       return;
     }
 
+    // Registration must close before the event ends. We say it here, next to the date.
+    if (new Date(result.data.registrationEndAt) > new Date(event.endAt)) {
+      setFieldErrors({ registrationEndAt: "Registration must close before the event ends" });
+      setFormError("Please fix the highlighted fields");
+      return;
+    }
+
     setIsSaving(true);
     try {
       const savedEvent = await onSave(result.data);
@@ -184,105 +205,130 @@ function TicketsForm({ event, onSave }) {
   const canRemoveCategory = values.categories.length > 1;
 
   return (
-    <div className="space-y-8">
-      <section className="space-y-3">
-        <div>
-          <h2 className="font-semibold text-gray-800">Ticket categories</h2>
-          <p className="text-sm text-gray-500">All tickets are free. Each one has its own seats.</p>
-        </div>
+    <div>
+      <div className="divide-y divide-slate-100">
+        <section className="grid gap-4 pb-6 2xl:grid-cols-3 2xl:gap-8">
+          <div>
+            <h3 className="text-sm font-semibold text-slate-900">Ticket categories</h3>
+            <p className="mt-1 text-sm text-slate-500">All tickets are free. Each one has its own seats.</p>
+          </div>
+          <div className="space-y-3 @container 2xl:col-span-2">
+            {values.categories.map((category, categoryIndex) => (
+              <TicketRow
+                key={category._id || `new-${categoryIndex}`}
+                category={category}
+                categoryIndex={categoryIndex}
+                errors={fieldErrors}
+                canRemove={canRemoveCategory}
+                onChange={(newCategory) => handleCategoryChange(categoryIndex, newCategory)}
+                onRemove={() => handleRemoveCategory(categoryIndex)}
+              />
+            ))}
 
-        {values.categories.map((category, categoryIndex) => (
-          <TicketRow
-            key={category._id || `new-${categoryIndex}`}
-            category={category}
-            categoryIndex={categoryIndex}
-            errors={fieldErrors}
-            canRemove={canRemoveCategory}
-            onChange={(newCategory) => handleCategoryChange(categoryIndex, newCategory)}
-            onRemove={() => handleRemoveCategory(categoryIndex)}
-          />
-        ))}
+            {fieldErrors.ticketCategories && <p className="text-sm text-red-600">{fieldErrors.ticketCategories}</p>}
 
-        {fieldErrors.ticketCategories && (
-          <p className="text-sm text-red-600">{fieldErrors.ticketCategories}</p>
-        )}
+            {canAddCategory && (
+              <button
+                type="button"
+                onClick={handleAddCategory}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white py-3 text-sm font-medium text-slate-600 transition-colors hover:border-indigo-400 hover:bg-indigo-50/50 hover:text-indigo-700"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Add a ticket
+              </button>
+            )}
+          </div>
+        </section>
 
-        {canAddCategory && (
-          <Button variant="secondary" onClick={handleAddCategory}>
-            + Add ticket
-          </Button>
-        )}
-      </section>
+        <section className="grid gap-4 py-6 2xl:grid-cols-3 2xl:gap-8">
+          <div>
+            <h3 className="text-sm font-semibold text-slate-900">Event limit</h3>
+            <p className="mt-1 text-sm text-slate-500">
+              Total seats: {totalSeats}. Event limit: {eventLimit}.
+            </p>
+          </div>
+          <div className="2xl:col-span-2">
+            <Input
+              className="max-w-xs"
+              label="Most people who can register (optional)"
+              id="maxRegistrations"
+              name="maxRegistrations"
+              type="number"
+              min="1"
+              step="1"
+              placeholder={`Empty = all ticket seats (${totalSeats})`}
+              value={values.maxRegistrations}
+              onKeyDown={blockNonDigitKeys}
+              onChange={handleInputChange}
+              error={fieldErrors.maxRegistrations}
+            />
+          </div>
+        </section>
 
-      <section className="space-y-3">
-        <h2 className="font-semibold text-gray-800">Event limit</h2>
-        <Input
-          className="max-w-xs"
-          label="Most people who can register (optional)"
-          id="maxRegistrations"
-          name="maxRegistrations"
-          type="number"
-          min="1"
-          step="1"
-          placeholder={`Empty = all ticket seats (${totalSeats})`}
-          value={values.maxRegistrations}
-          onChange={handleInputChange}
-          error={fieldErrors.maxRegistrations}
-        />
-        <p className="text-sm text-gray-500">
-          Total seats: {totalSeats}. Event limit: {eventLimit}.
-        </p>
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="font-semibold text-gray-800">Registration dates</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Input
-            label="Opens on"
-            id="opensDate"
-            name="opensDate"
-            type="date"
-            value={values.opensDate}
-            onChange={handleInputChange}
-            error={fieldErrors.registrationStartAt}
-          />
-          <Input
-            label="Opens at"
-            id="opensTime"
-            name="opensTime"
-            type="time"
-            value={values.opensTime}
-            onChange={handleInputChange}
-          />
-          <Input
-            label="Closes on"
-            id="closesDate"
-            name="closesDate"
-            type="date"
-            value={values.closesDate}
-            onChange={handleInputChange}
-            error={fieldErrors.registrationEndAt}
-          />
-          <Input
-            label="Closes at"
-            id="closesTime"
-            name="closesTime"
-            type="time"
-            value={values.closesTime}
-            onChange={handleInputChange}
-          />
-        </div>
-        <p className="text-sm text-gray-500">Registration must close before the event ends.</p>
-      </section>
-
-      <div className="flex flex-wrap items-center gap-3 border-t border-gray-200 pt-4">
-        <Button isLoading={isSaving} onClick={handleSave}>
-          Save tickets
-        </Button>
-        {hasUnsavedChanges && <span className="text-sm text-amber-600">Unsaved changes</span>}
-        {savedMessage && <span className="text-sm text-green-600">{savedMessage}</span>}
+        <section className="grid gap-4 pt-6 2xl:grid-cols-3 2xl:gap-8">
+          <div>
+            <h3 className="text-sm font-semibold text-slate-900">Registration dates</h3>
+            <p className="mt-1 text-sm text-slate-500">When people can register. Times are in Indian time (IST).</p>
+          </div>
+          <div className="@container 2xl:col-span-2">
+            <div className="grid gap-4 @md:grid-cols-2">
+              <Input
+                label="Opens on"
+                id="opensDate"
+                name="opensDate"
+                type="date"
+                value={values.opensDate}
+                onChange={handleInputChange}
+                error={fieldErrors.registrationStartAt}
+              />
+              <Input
+                label="Opens at"
+                id="opensTime"
+                name="opensTime"
+                type="time"
+                value={values.opensTime}
+                onChange={handleInputChange}
+              />
+              <Input
+                label="Closes on"
+                id="closesDate"
+                name="closesDate"
+                type="date"
+                max={splitDateTime(event.endAt).date}
+                value={values.closesDate}
+                onChange={handleInputChange}
+                error={fieldErrors.registrationEndAt}
+              />
+              <Input
+                label="Closes at"
+                id="closesTime"
+                name="closesTime"
+                type="time"
+                value={values.closesTime}
+                onChange={handleInputChange}
+              />
+            </div>
+            <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+              Your event runs {formatEventDate(event.startAt)} to {formatEventDate(event.endAt)}. Registration must
+              close before it ends.
+            </p>
+          </div>
+        </section>
       </div>
-      {formError && <ErrorMessage message={formError} />}
+
+      {formError && (
+        <div className="mt-6">
+          <ErrorMessage message={formError} />
+        </div>
+      )}
+
+      <SaveBar
+        label="Save tickets"
+        onClick={handleSave}
+        isLoading={isSaving}
+        hasUnsavedChanges={hasUnsavedChanges}
+        savedMessage={savedMessage}
+      />
     </div>
   );
 }

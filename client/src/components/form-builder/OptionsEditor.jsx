@@ -1,8 +1,8 @@
 // The list of choices for a dropdown, radio or checkbox field (PDF Module 5).
 // The organizer types each option in its own box, and can add or remove options.
 
+import { Plus, X } from "lucide-react";
 import Input from "../ui/Input.jsx";
-import Button from "../ui/Button.jsx";
 
 // The same limit as the Zod schema (formFields.js).
 const MAX_OPTIONS = 20;
@@ -31,8 +31,8 @@ function OptionsEditor({ options, idStart, errorStart, errors, onChange }) {
   const listError = errors[`${errorStart}.options`];
 
   return (
-    <div className="mt-3 rounded-md bg-gray-50 p-3">
-      <p className="mb-2 text-sm font-medium text-gray-700">Options</p>
+    <div className="rounded-lg bg-slate-50 p-3">
+      <p className="mb-2 text-sm font-medium text-slate-700">Options</p>
 
       <div className="space-y-2">
         {options.map((option, optionIndex) => (
@@ -43,13 +43,19 @@ function OptionsEditor({ options, idStart, errorStart, errors, onChange }) {
               id={`${idStart}-option-${optionIndex}`}
               aria-label={`Option ${optionIndex + 1}`}
               placeholder={`Option ${optionIndex + 1}`}
+              maxLength={100}
               value={option}
               onChange={(event) => handleOptionChange(optionIndex, event.target.value)}
               error={errors[`${errorStart}.options.${optionIndex}`]}
             />
-            <Button variant="secondary" onClick={() => handleRemoveOption(optionIndex)}>
-              Remove
-            </Button>
+            <button
+              type="button"
+              aria-label={`Remove option ${optionIndex + 1}`}
+              onClick={() => handleRemoveOption(optionIndex)}
+              className="mt-1.5 rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
         ))}
       </div>
@@ -57,9 +63,14 @@ function OptionsEditor({ options, idStart, errorStart, errors, onChange }) {
       {listError && <p className="mt-2 text-sm text-red-600">{listError}</p>}
 
       {canAddOption && (
-        <Button variant="secondary" className="mt-2" onClick={handleAddOption}>
-          + Add option
-        </Button>
+        <button
+          type="button"
+          onClick={handleAddOption}
+          className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:text-indigo-700"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Add option
+        </button>
       )}
     </div>
   );
