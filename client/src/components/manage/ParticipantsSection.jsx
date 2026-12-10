@@ -42,9 +42,12 @@ function ParticipantsSection({ eventId, eventSlug, ticketCategories }) {
   const [exportError, setExportError] = useState("");
 
   // A new filter starts again from page 1, or we could land on an empty page 5.
+  // Changing the filter also drops any stale export error, so the red banner
+  // does not stay from a failed export on an older filter.
   function handleFilterChange(filterName, value) {
     setFilters((oldFilters) => ({ ...oldFilters, [filterName]: value }));
     setPage(1);
+    setExportError("");
   }
 
   // Debounce: every new key press cancels the timer of the key before it.
@@ -121,6 +124,7 @@ function ParticipantsSection({ eventId, eventSlug, ticketCategories }) {
   }
 
   function handleRetry() {
+    setLoadError("");
     setReloadCount((count) => count + 1);
   }
 
@@ -128,6 +132,9 @@ function ParticipantsSection({ eventId, eventSlug, ticketCategories }) {
   const isFirstLoad = isLoading && !result;
   const hasRows = result && result.items.length > 0;
   const hasNoRows = result && !loadError && result.items.length === 0;
+  // No rows means nothing to export: we disable the buttons, so the organizer
+  // does not download an empty file and wonder what went wrong.
+  const canExport = Boolean(result) && result.items.length > 0;
 
   return (
     <Card as="section">
@@ -140,7 +147,7 @@ function ParticipantsSection({ eventId, eventSlug, ticketCategories }) {
           <Button
             variant="secondary"
             isLoading={exportingFormat === "csv"}
-            disabled={exportingFormat !== ""}
+            disabled={exportingFormat !== "" || !canExport}
             onClick={() => handleExport("csv")}
           >
             <Download className="h-4 w-4" aria-hidden="true" />
@@ -149,7 +156,7 @@ function ParticipantsSection({ eventId, eventSlug, ticketCategories }) {
           <Button
             variant="secondary"
             isLoading={exportingFormat === "excel"}
-            disabled={exportingFormat !== ""}
+            disabled={exportingFormat !== "" || !canExport}
             onClick={() => handleExport("excel")}
           >
             <Download className="h-4 w-4" aria-hidden="true" />

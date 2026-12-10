@@ -27,8 +27,10 @@ function StatCard({ label, value, note, icon: Icon, tone }) {
 }
 
 // How full the event is, as a whole number: 48 of 50 seats → 96.
+// We handle 0, missing and undefined up front, so a draft event with no limit
+// shows "0 %" instead of "NaN %".
 function getFilledPercent(stats) {
-  if (stats.maxRegistrations <= 0) {
+  if (!stats.maxRegistrations || stats.maxRegistrations <= 0) {
     return 0;
   }
   return Math.min(100, Math.round((stats.totalRegistrations / stats.maxRegistrations) * 100));

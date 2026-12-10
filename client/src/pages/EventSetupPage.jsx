@@ -128,6 +128,11 @@ function EventSetupPage() {
       return;
     }
 
+    // If the user just created the event, `isLoading` is still false (this page
+    // was /events/new a moment ago). We flip it on, so the organizer sees the
+    // spinner instead of a blank "Create event" form while we fetch the saved event.
+    setIsLoading(true);
+
     // If the user leaves the page before the answer comes, we must not update this page.
     let isPageClosed = false;
 
