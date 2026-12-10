@@ -108,9 +108,11 @@ function buildAnswerList(event, values) {
 // D3: one conditional update books the seat. The filter says "only if a seat is
 // still free", and $inc adds 1 to both counters in the same step. So two people
 // can never both get the last seat, and we need no transaction.
+// The open-check (checkRegistrationOpen) runs just before this, so we do not
+// repeat the registration window here: if we did, a window closing one
+// millisecond later would surface as "sold out", which is misleading. The
+// caller re-reads the event on miss to show the correct reason.
 async function bookSeat(eventId, ticketId) {
-  const now = new Date();
-
   // The event still has room.
   const eventHasRoom = { $lt: ["$registeredCount", "$maxRegistrations"] };
 
@@ -129,12 +131,10 @@ async function bookSeat(eventId, ticketId) {
   const result = await Event.updateOne(
     {
       _id: eventId,
-      // We check "still open" again here, in case the organizer changed something
-      // after we loaded the event.
+      // If the organizer unpublished or closed the event between our open-check
+      // and now, the booking must not go through.
       status: EVENT_STATUS.PUBLISHED,
       registrationsClosed: false,
-      registrationStartAt: { $lte: now },
-      registrationEndAt: { $gte: now },
       $expr: { $and: [eventHasRoom, ticketHasRoom] },
     },
     {
@@ -144,6 +144,19 @@ async function bookSeat(eventId, ticketId) {
   );
 
   return result.modifiedCount === 1;
+}
+
+// On a booking miss we re-read the event and find the real reason, so a visitor
+// never sees "sold out" when the event was actually unpublished or closed.
+async function throwBookingMissReason(eventId) {
+  const freshEvent = await Event.findById(eventId);
+  if (freshEvent) {
+    const status = getRegistrationStatus(freshEvent, new Date());
+    if (!status.open) {
+      throw new AppError(409, getClosedMessage(status.reason));
+    }
+  }
+  throw new AppError(409, SOLD_OUT_MESSAGE);
 }
 
 // D4: the save failed after booking, so we give the seat back.
@@ -207,6 +220,9 @@ export async function getConfirmation(slug, code) {
     throw new AppError(404, "Registration not found");
   }
 
+  // We send only the venue of the mode this event uses, so stale "offline venue
+  // left over from an online event" (or the opposite) never leaks to the page.
+  const isOffline = event.mode === "offline";
   return {
     registrationCode: registration.registrationCode,
     name: registration.name,
@@ -219,8 +235,8 @@ export async function getConfirmation(slug, code) {
       startAt: event.startAt,
       endAt: event.endAt,
       mode: event.mode,
-      venue: event.venue,
-      onlineUrl: event.onlineUrl,
+      venue: isOffline ? event.venue : undefined,
+      onlineUrl: isOffline ? undefined : event.onlineUrl,
     },
   };
 }
@@ -246,7 +262,7 @@ export async function registerForEvent(slug, submitData) {
   const ticketId = new mongoose.Types.ObjectId(String(ticket._id));
   const isBooked = await bookSeat(event._id, ticketId);
   if (!isBooked) {
-    throw new AppError(409, SOLD_OUT_MESSAGE);
+    await throwBookingMissReason(event._id);
   }
 
   // 5. Save the registration. If it fails, we give the seat back (D4).
