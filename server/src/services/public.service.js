@@ -68,8 +68,9 @@ export function toPublicEvent(event) {
     startAt: event.startAt,
     endAt: event.endAt,
     mode: event.mode,
-    venue: event.venue,
-    onlineUrl: event.onlineUrl,
+    // We send only the data of the current mode, so an old meeting link or venue never leaks.
+    venue: event.mode === "offline" ? event.venue : undefined,
+    onlineUrl: event.mode === "online" ? event.onlineUrl : "",
     organizerName: event.organizerName,
     contactEmail: event.contactEmail,
     contactPhone: event.contactPhone,
