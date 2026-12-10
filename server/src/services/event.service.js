@@ -155,6 +155,16 @@ export async function updateEvent(eventId, organizationId, changes) {
     throw new AppError(400, "Please fix the highlighted fields", { startAt: START_IN_PAST_MESSAGE });
   }
 
+  // If the organizer flips the mode, clear the stale fields of the other mode,
+  // so an offline event never keeps an old online link in the DB and vice versa.
+  if (changes.mode && changes.mode !== event.mode) {
+    if (changes.mode === "online") {
+      event.venue = undefined;
+    } else {
+      event.onlineUrl = "";
+    }
+  }
+
   // We copy only the fields that were sent. save() then writes only the changed fields,
   // and the model checks the whole event again (e.g. a new startAt against the old endAt).
   event.set(changes);
@@ -291,9 +301,13 @@ function buildTicketCategories(savedCategories, sentCategories) {
   const categories = [];
 
   sentCategories.forEach((sentCategory, index) => {
-    let savedCategory = savedById.get(sentCategory._id);
+    // Saved ids are lowercase text, so we lowercase the sent id before the lookup.
+    // Without this, a client that sends uppercase hex would be treated as a new
+    // category and its soldCount would silently reset to 0.
+    const sentId = sentCategory._id ? String(sentCategory._id).toLowerCase() : "";
+    let savedCategory = savedById.get(sentId);
     // An unknown id, or an id sent twice, is treated as a new category.
-    if (savedCategory && keptIds.has(sentCategory._id)) {
+    if (savedCategory && keptIds.has(sentId)) {
       savedCategory = undefined;
     }
 
@@ -303,7 +317,7 @@ function buildTicketCategories(savedCategories, sentCategories) {
       return;
     }
 
-    keptIds.add(sentCategory._id);
+    keptIds.add(sentId);
 
     // We cannot have fewer seats than people who already registered.
     if (sentCategory.quantity < savedCategory.soldCount) {
