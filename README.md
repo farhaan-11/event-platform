@@ -7,6 +7,7 @@ Built as a take-home for **Addon Shareware** (December 2026).
 ## Live
 
 - App: **https://event-platform-uspl.onrender.com**
+- Demo video: https://www.loom.com/share/0fe102e480674c93a2483b153632f042
 - Health check: `/api/health` returns `{ status, database }`
 
 ### Test account
