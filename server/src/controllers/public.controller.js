@@ -1,4 +1,3 @@
-// Controllers for the public event page. No login: anyone with the link can call these.
 
 import { sendSuccess } from "../utils/response.js";
 import * as publicService from "../services/public.service.js";

@@ -1,12 +1,3 @@
-// A thin wrapper around the Brevo HTTP API (D9).
-// We use a plain fetch instead of an SDK: one less dependency, and Brevo's
-// "transactional email" endpoint takes a small JSON body.
-//
-// Why Brevo and not Nodemailer/SMTP: Render's Free plan blocks outbound SMTP
-// ports, so we need a provider we can reach on HTTPS (port 443).
-//
-// This function NEVER throws. A failed send only logs a warning, so a mail
-// problem can never undo a registration that already saved its seat.
 
 import { env } from "../config/env.js";
 
@@ -49,7 +40,7 @@ export async function sendEmail({ to, subject, html }) {
     });
 
     if (!response.ok) {
-      // We read the body for the log only; we never show it to the visitor.
+      // body is only logged, never shown to the visitor
       const errorText = await response.text().catch(() => "");
       console.error(`Email send failed (${response.status}): ${errorText}`);
       return false;
@@ -57,7 +48,7 @@ export async function sendEmail({ to, subject, html }) {
 
     return true;
   } catch (error) {
-    // Network error, timeout, DNS, anything — we swallow it.
+    // any failure is only logged
     console.error("Email send error:", error.message || error);
     return false;
   } finally {

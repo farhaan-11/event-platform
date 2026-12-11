@@ -3,8 +3,7 @@ import { env } from "./config/env.js";
 import { connectToDatabase } from "./config/db.js";
 import app from "./app.js";
 
-// We open the port only after the database is connected,
-// so the server never accepts requests it cannot answer.
+
 async function startServer() {
   try {
     await connectToDatabase(env.mongodbUri);

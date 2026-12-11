@@ -7,11 +7,8 @@ const backgroundOptions = [
   { value: "dark", label: "Dark", icon: Moon },
 ];
 
-// Ready-made colors, so the organizer can pick in one click. The color picker is still there for any other color.
 const colorPresets = ["#4f46e5", "#7c3aed", "#db2777", "#dc2626", "#ea580c", "#16a34a", "#0891b2", "#0f172a"];
 
-// Edits the page look: main color, font and light/dark background (PDF M4).
-// onThemeChange gets the whole new theme object.
 function ThemeEditor({ theme, errors, onThemeChange }) {
   function handleChange(fieldName, newValue) {
     onThemeChange({ ...theme, [fieldName]: newValue });
@@ -42,7 +39,6 @@ function ThemeEditor({ theme, errors, onThemeChange }) {
             );
           })}
         </div>
-        {/* The browser's color picker always gives "#rrggbb", the format Zod expects. */}
         <div className="mt-3 flex items-center gap-2">
           <input
             id="theme-color"
@@ -64,7 +60,6 @@ function ThemeEditor({ theme, errors, onThemeChange }) {
         error={errors["theme.fontFamily"]}
       >
         {FONT_OPTIONS.map((fontName) => (
-          // Each option shows in its own font, so the organizer sees how it looks.
           <option key={fontName} value={fontName} style={{ fontFamily: fontName }}>
             {fontName}
           </option>

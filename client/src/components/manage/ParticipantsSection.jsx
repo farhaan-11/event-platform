@@ -1,5 +1,3 @@
-// The "Participants" part of the Manage page: filters, table, paging and the detail popup.
-// It keeps its own state, so typing in the search box never reloads the stats above.
 
 import { useEffect, useState } from "react";
 import { getErrorMessage } from "../../api/client.js";
@@ -18,13 +16,12 @@ import ParticipantFilters from "./ParticipantFilters.jsx";
 import ParticipantTable from "./ParticipantTable.jsx";
 import ParticipantDetailModal from "./ParticipantDetailModal.jsx";
 
-// We wait this long after the last key press before searching (debounce).
+// debounce: wait after the last key press
 const SEARCH_DELAY_MS = 400;
 
 const emptyFilters = { search: "", ticketCategoryId: "", from: "", to: "" };
 
 function ParticipantsSection({ eventId, eventSlug, ticketCategories }) {
-  // searchText changes on every key. filters.search changes only after the user stops typing.
   const [searchText, setSearchText] = useState("");
   const [filters, setFilters] = useState(emptyFilters);
   const [page, setPage] = useState(1);
@@ -32,29 +29,22 @@ function ParticipantsSection({ eventId, eventSlug, ticketCategories }) {
   const [result, setResult] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-  // "Try again" adds 1 here, and the list effect runs again.
   const [reloadCount, setReloadCount] = useState(0);
 
   const [openRegistrationId, setOpenRegistrationId] = useState(null);
 
-  // "" = nothing is downloading, otherwise "csv" or "excel".
   const [exportingFormat, setExportingFormat] = useState("");
   const [exportError, setExportError] = useState("");
 
-  // A new filter starts again from page 1, or we could land on an empty page 5.
-  // Changing the filter also drops any stale export error, so the red banner
-  // does not stay from a failed export on an older filter.
   function handleFilterChange(filterName, value) {
     setFilters((oldFilters) => ({ ...oldFilters, [filterName]: value }));
     setPage(1);
     setExportError("");
   }
 
-  // Debounce: every new key press cancels the timer of the key before it.
   useEffect(() => {
     const cleanSearch = searchText.trim();
 
-    // Same search as before (e.g. only a space was added): no new request.
     if (cleanSearch === filters.search) {
       return;
     }
@@ -68,9 +58,8 @@ function ParticipantsSection({ eventId, eventSlug, ticketCategories }) {
     };
   }, [searchText, filters.search]);
 
-  // Loads the list again whenever a filter or the page changes.
   useEffect(() => {
-    // A newer request makes this one "stale", so an old, slow answer never replaces a new one.
+    // ignore old slow answers
     let isStale = false;
 
     async function loadParticipants() {
@@ -106,7 +95,6 @@ function ParticipantsSection({ eventId, eventSlug, ticketCategories }) {
     setPage(1);
   }
 
-  // The file has the same people as the table: we send the same filters (PDF M9 export).
   async function handleExport(format) {
     setExportingFormat(format);
     setExportError("");
@@ -132,8 +120,6 @@ function ParticipantsSection({ eventId, eventSlug, ticketCategories }) {
   const isFirstLoad = isLoading && !result;
   const hasRows = result && result.items.length > 0;
   const hasNoRows = result && !loadError && result.items.length === 0;
-  // No rows means nothing to export: we disable the buttons, so the organizer
-  // does not download an empty file and wonder what went wrong.
   const canExport = Boolean(result) && result.items.length > 0;
 
   return (
@@ -188,7 +174,6 @@ function ParticipantsSection({ eventId, eventSlug, ticketCategories }) {
 
       {loadError && <ErrorMessage message={loadError} onRetry={handleRetry} />}
 
-      {/* While a new page loads, we keep the old rows but fade them, so the page does not jump. */}
       {hasRows && !loadError && (
         <div className={isLoading ? "opacity-60" : ""}>
           <ParticipantTable result={result} onOpen={setOpenRegistrationId} onPageChange={setPage} />

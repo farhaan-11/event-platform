@@ -1,19 +1,13 @@
 @import "tailwindcss";
 
-/* Inter is the font of the whole organizer app. The event landing page uses the
-   font the organizer picks (see components/landing/fonts.js). Fonts come from npm,
-   so our CSP needs no change. */
 @import "@fontsource/inter/400.css";
 @import "@fontsource/inter/500.css";
 @import "@fontsource/inter/600.css";
 @import "@fontsource/inter/700.css";
 
-/* dark: styles turn on only inside an element with the "dark" class
-   (the event page with a dark theme), not from the computer's dark mode setting. */
+/* dark: only inside an element with the "dark" class */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens (UI_PLAN section 2). To change the brand colour of the whole app,
-   change the "brand" lines below, nothing else. */
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 
@@ -25,32 +19,28 @@
 }
 
 @layer base {
-  /* A light gray page, so white cards stand out. The event landing page sets its own background. */
   body {
     background-color: var(--color-gray-50);
     color: var(--color-gray-900);
     -webkit-font-smoothing: antialiased;
   }
 
-  /* One focus ring for every control, only for keyboard users. */
   :where(a, button, input, select, textarea, summary):focus-visible {
     outline: 2px solid var(--color-brand-500);
     outline-offset: 2px;
   }
 
-  /* Checkboxes and radio buttons use the brand colour. */
   input[type="checkbox"],
   input[type="radio"] {
     accent-color: var(--color-brand-600);
   }
 
-  /* Buttons look clickable. */
   button:not(:disabled) {
     cursor: pointer;
   }
 }
 
-/* The register card uses the organizer's main color (--page-primary), set by the landing page. */
+/* register card uses the organizer color */
 .themed-register input {
   accent-color: var(--page-primary);
 }

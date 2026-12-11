@@ -1,6 +1,5 @@
 import SectionBlock from "./SectionBlock.jsx";
 
-// Schedule: a timeline. A line runs down the left, each item has a dot, its time and its title.
 function ScheduleSection({ section }) {
   const { items } = section.data;
 

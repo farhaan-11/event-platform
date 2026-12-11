@@ -1,5 +1,3 @@
-// URLs under /api/public/events (SPEC §3 Public). No requireAuth here on purpose:
-// visitors open the event page without an account.
 
 import { Router } from "express";
 import { registerSubmitSchema } from "@app/shared";

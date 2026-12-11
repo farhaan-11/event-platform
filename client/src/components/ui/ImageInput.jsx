@@ -2,12 +2,9 @@ import { useEffect, useState } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { ALLOWED_IMAGE_TYPES } from "@app/shared";
 
-// A picker for one image: a dashed box that opens the file chooser, with a preview and an error message.
-// The parent keeps the chosen File and gets it back through onFileChange(file or null).
 function ImageInput({ label, id, file, onFileChange, error, hint }) {
   const [previewUrl, setPreviewUrl] = useState("");
 
-  // We make a temporary browser URL to show the chosen file, and free it when the file changes.
   useEffect(() => {
     if (!file) {
       setPreviewUrl("");
@@ -29,7 +26,6 @@ function ImageInput({ label, id, file, onFileChange, error, hint }) {
     } else {
       onFileChange(null);
     }
-    // We clear the input, so choosing the same file again still fires onChange.
     event.target.value = "";
   }
 
@@ -42,7 +38,6 @@ function ImageInput({ label, id, file, onFileChange, error, hint }) {
     <div>
       <span className="mb-1.5 block text-sm font-medium text-slate-700">{label}</span>
 
-      {/* The whole box is a label, so a click anywhere opens the file chooser. */}
       <label
         htmlFor={id}
         className={`flex cursor-pointer items-center gap-3 rounded-lg border border-dashed bg-white p-3 transition ${borderClass}`}

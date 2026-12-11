@@ -1,6 +1,3 @@
-// Step 4 of the setup screen: ticket categories, the event's seat limit and
-// when registration opens and closes. Same idea as Steps 2 and 3: we edit a draft
-// and send it only on Save.
 
 import { useState } from "react";
 import { ticketsSchema, getFieldErrors } from "@app/shared";
@@ -13,7 +10,6 @@ import ErrorMessage from "../ui/ErrorMessage.jsx";
 import TicketRow from "./TicketRow.jsx";
 import { blockNonDigitKeys } from "../../utils/numberInput.js";
 
-// An event date as text in Indian time, e.g. "20 Dec 2026, 6:00 pm".
 function formatEventDate(isoDate) {
   return new Date(isoDate).toLocaleString("en-IN", {
     timeZone: "Asia/Kolkata",
@@ -25,13 +21,10 @@ function formatEventDate(isoDate) {
   });
 }
 
-// The same limit as the Zod schema.
 const MAX_CATEGORIES = 10;
 
-// A new category has no _id and no registrations yet. Seats start empty on purpose.
 const emptyCategory = { name: "", quantity: "", soldCount: 0 };
 
-// Inputs hold text, so numbers become strings here: 100 → "100".
 function categoryToFormValues(category) {
   return {
     _id: category._id,
@@ -41,8 +34,6 @@ function categoryToFormValues(category) {
   };
 }
 
-// The form values for this event. A new event gets helpful defaults:
-// one "General" ticket, registration opens now and closes when the event starts.
 export function savedTicketValues(event) {
   let categories = [{ ...emptyCategory, name: "General" }];
   if (event.ticketCategories.length > 0) {
@@ -59,7 +50,6 @@ export function savedTicketValues(event) {
     closes = splitDateTime(event.registrationEndAt);
   }
 
-  // An empty limit means "the total of all seats". We show it empty when it equals the total.
   let maxRegistrations = "";
   const totalSeats = countTotalSeats(event.ticketCategories);
   if (event.maxRegistrations > 0 && event.maxRegistrations !== totalSeats) {
@@ -76,7 +66,6 @@ export function savedTicketValues(event) {
   };
 }
 
-// "" → undefined, so Zod says "Enter the number of seats" instead of "must be at least 1".
 function textToNumber(text) {
   if (text === "") {
     return undefined;
@@ -95,7 +84,6 @@ function countTotalSeats(categories) {
   return totalSeats;
 }
 
-// The form values → the body that PUT /tickets expects (SPEC §3).
 function toRequestBody(values) {
   const ticketCategories = values.categories.map((category) => ({
     _id: category._id,
@@ -103,7 +91,6 @@ function toRequestBody(values) {
     quantity: textToNumber(category.quantity),
   }));
 
-  // Empty limit → null, and the server uses the total of all seats (D7).
   let maxRegistrations = null;
   if (values.maxRegistrations !== "") {
     maxRegistrations = Number(values.maxRegistrations);
@@ -117,8 +104,6 @@ function toRequestBody(values) {
   };
 }
 
-// onSave gets the checked body and must return the saved event from the server.
-// It must throw the API error if saving fails.
 function TicketsForm({ event, onSave }) {
   const [values, setValues] = useState(() => savedTicketValues(event));
   const [fieldErrors, setFieldErrors] = useState({});
@@ -127,7 +112,6 @@ function TicketsForm({ event, onSave }) {
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [savedMessage, setSavedMessage] = useState("");
 
-  // Every edit goes through here, so we mark the form as changed in one place.
   function changeValues(newValues) {
     setValues(newValues);
     setHasUnsavedChanges(true);
@@ -146,12 +130,10 @@ function TicketsForm({ event, onSave }) {
 
   function handleRemoveCategory(categoryIndex) {
     const newCategories = values.categories.filter((category, index) => index !== categoryIndex);
-    // Errors are stored by position, so after a remove they would point at the wrong row.
     setFieldErrors({});
     changeValues({ ...values, categories: newCategories });
   }
 
-  // One handler for the limit and date inputs: the input's "name" says which value to update.
   function handleInputChange(changeEvent) {
     const { name, value } = changeEvent.target;
     changeValues({ ...values, [name]: value });
@@ -162,7 +144,6 @@ function TicketsForm({ event, onSave }) {
     setFormError("");
     setSavedMessage("");
 
-    // We check in the browser first with the same Zod schema the server uses.
     const result = ticketsSchema.safeParse(toRequestBody(values));
     if (!result.success) {
       setFieldErrors(getFieldErrors(result.error));
@@ -170,7 +151,6 @@ function TicketsForm({ event, onSave }) {
       return;
     }
 
-    // Registration must close before the event ends. We say it here, next to the date.
     if (new Date(result.data.registrationEndAt) > new Date(event.endAt)) {
       setFieldErrors({ registrationEndAt: "Registration must close before the event ends" });
       setFormError("Please fix the highlighted fields");
@@ -180,7 +160,6 @@ function TicketsForm({ event, onSave }) {
     setIsSaving(true);
     try {
       const savedEvent = await onSave(result.data);
-      // We take the server's copy, so new tickets get their _id and the counts are fresh.
       setValues(savedTicketValues(savedEvent));
       setHasUnsavedChanges(false);
       setSavedMessage("Saved");
@@ -201,7 +180,6 @@ function TicketsForm({ event, onSave }) {
     eventLimit = Number(values.maxRegistrations);
   }
   const canAddCategory = values.categories.length < MAX_CATEGORIES;
-  // At least one ticket must stay, the same rule as the Zod schema.
   const canRemoveCategory = values.categories.length > 1;
 
   return (

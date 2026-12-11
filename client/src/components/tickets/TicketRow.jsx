@@ -2,8 +2,6 @@ import { Ticket, Trash2 } from "lucide-react";
 import Input from "../ui/Input.jsx";
 import { blockNonDigitKeys } from "../../utils/numberInput.js";
 
-// One ticket category: name, seats, how many registered, and a Remove button.
-// A category with registrations cannot be removed (D7). The server checks this too.
 function TicketRow({ category, categoryIndex, errors, canRemove, onChange, onRemove }) {
   const idStart = `ticket-${categoryIndex}`;
   const errorStart = `ticketCategories.${categoryIndex}`;

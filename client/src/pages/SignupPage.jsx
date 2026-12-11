@@ -20,7 +20,6 @@ const emptyValues = {
   description: "",
 };
 
-// The server reads signup as a multipart form, because it can carry the logo file.
 function buildSignupFormData(cleanValues, logoFile) {
   const formData = new FormData();
 
@@ -43,9 +42,6 @@ function SignupPage() {
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // One handler for all inputs: the input's "name" says which value to update.
-  // We also drop the red error under this field, so the message does not stay
-  // stuck while the organizer is fixing it.
   function handleChange(event) {
     const { name, value } = event.target;
     setValues({ ...values, [name]: value });
@@ -56,7 +52,6 @@ function SignupPage() {
     }
   }
 
-  // We check the logo as soon as it is chosen, so a wrong file is never kept.
   function handleLogoChange(file) {
     const otherErrors = { ...fieldErrors };
     delete otherErrors.logo;
@@ -83,7 +78,6 @@ function SignupPage() {
     setFieldErrors({});
     setFormError("");
 
-    // We check in the browser first with the same Zod schema the server uses.
     const result = signupSchema.safeParse(values);
     if (!result.success) {
       setFieldErrors(getFieldErrors(result.error));
@@ -92,8 +86,6 @@ function SignupPage() {
 
     setIsSubmitting(true);
     try {
-      // We send Zod's clean data (trimmed, phone without spaces) and the logo.
-      // On success GuestRoute sees the organization and moves us to the dashboard.
       await signup(buildSignupFormData(result.data, logoFile));
     } catch (error) {
       const serverFieldErrors = getServerFieldErrors(error);
@@ -120,7 +112,6 @@ function SignupPage() {
         </>
       }
     >
-      {/* noValidate: we show our own error messages instead of the browser's popups. */}
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {formError && <ErrorMessage message={formError} />}
 

@@ -9,7 +9,6 @@ import EmptyState from "../components/ui/EmptyState.jsx";
 import ErrorMessage from "../components/ui/ErrorMessage.jsx";
 import Spinner from "../components/ui/Spinner.jsx";
 
-// The bar on top, so the organizer always knows this is a preview and not the live page.
 function PreviewBar({ eventId, event }) {
   const publicUrl = `${window.location.origin}/event/${event.slug}`;
   const isPublished = event.status === "published";
@@ -36,8 +35,6 @@ function PreviewBar({ eventId, event }) {
   );
 }
 
-// /events/:id/preview: the event page exactly as visitors see it, also for a draft (PDF M4).
-// It uses the same LandingPage and RegisterSection as the public page (D20).
 function EventPreviewPage() {
   const { id: eventId } = useParams();
 
@@ -48,7 +45,6 @@ function EventPreviewPage() {
   const [reloadCount, setReloadCount] = useState(0);
 
   useEffect(() => {
-    // If the organizer leaves before the answer comes, we must not update this page.
     let isPageClosed = false;
 
     async function loadPreview() {
@@ -62,7 +58,6 @@ function EventPreviewPage() {
         if (isPageClosed) {
           return;
         }
-        // 404 = no such event, or it belongs to another organization (D10).
         if (error.response && error.response.status === 404) {
           setIsNotFound(true);
         } else {

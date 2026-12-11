@@ -1,6 +1,4 @@
-// The ticket choice above the registration form. A sold-out ticket is shown but cannot be picked.
 
-// "Sold out", "1 seat left", "12 seats left". The page header uses it too.
 export function seatsLeftText(remaining) {
   if (remaining === 0) {
     return "Sold out";

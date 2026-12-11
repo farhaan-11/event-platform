@@ -2,7 +2,6 @@ import { Link } from "react-router";
 import { Compass } from "lucide-react";
 import Button from "../components/ui/Button.jsx";
 
-// Shown for any URL that no route matches.
 function NotFoundPage() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-slate-50 via-indigo-50/40 to-violet-50/40 p-8 text-center">

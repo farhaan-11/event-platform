@@ -3,7 +3,6 @@ const sizeClasses = {
   medium: "h-8 w-8 border-4",
 };
 
-// A spinning circle that shows something is loading.
 function Spinner({ size = "medium" }) {
   const classes = `inline-block animate-spin rounded-full border-current border-t-transparent ${sizeClasses[size]}`;
 

@@ -1,5 +1,3 @@
-// The numbers on top of the Manage page (PDF M9 per-event stats).
-// StatCards = the four number cards. TicketBreakdown = one bar per ticket.
 
 import { Armchair, Gauge, Ticket, Users } from "lucide-react";
 import Card from "../ui/Card.jsx";
@@ -26,9 +24,6 @@ function StatCard({ label, value, note, icon: Icon, tone }) {
   );
 }
 
-// How full the event is, as a whole number: 48 of 50 seats → 96.
-// We handle 0, missing and undefined up front, so a draft event with no limit
-// shows "0 %" instead of "NaN %".
 function getFilledPercent(stats) {
   if (!stats.maxRegistrations || stats.maxRegistrations <= 0) {
     return 0;
@@ -71,7 +66,6 @@ export function StatCards({ stats }) {
   );
 }
 
-// One ticket: "VIP · 48 / 50 sold · 2 left", with a bar that fills as seats sell.
 function TicketStat({ ticket }) {
   let filledPercent = 0;
   if (ticket.quantity > 0) {

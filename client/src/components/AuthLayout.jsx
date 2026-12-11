@@ -6,11 +6,9 @@ const benefits = [
   { icon: Users, title: "Manage every participant", text: "Search, filter and export your registrations to CSV." },
 ];
 
-// The coloured panel on the left of the login and signup pages. It only shows on wide screens.
 function BrandPanel() {
   return (
     <aside className="relative hidden overflow-hidden bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-12 text-white lg:flex lg:flex-col lg:justify-between">
-      {/* Two soft circles, only for decoration. */}
       <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-white/10" />
       <div className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-white/10" />
 
@@ -40,7 +38,6 @@ function BrandPanel() {
         </ul>
       </div>
 
-      {/* A small sample card, so the panel shows what the product makes. */}
       <div className="relative max-w-sm rounded-2xl bg-white/15 p-5 backdrop-blur">
         <p className="text-sm text-white/80">Sample event</p>
         <p className="mt-1 font-semibold">Tech Fest 2027</p>
@@ -53,8 +50,6 @@ function BrandPanel() {
   );
 }
 
-// The page around the login and signup forms: brand panel on the left, the form on the right.
-// formWidthClass sets how wide the form card may grow, e.g. "max-w-sm" or "max-w-2xl".
 function AuthLayout({ title, subtitle, formWidthClass = "max-w-sm", children, footer }) {
   return (
     <main className="grid min-h-screen bg-white lg:grid-cols-2">

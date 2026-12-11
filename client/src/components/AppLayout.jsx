@@ -20,7 +20,6 @@ function BrandMark() {
   );
 }
 
-// The links of the menu. NavLink knows the current page, so the active link gets the blue style.
 function NavLinks({ onNavigate }) {
   return (
     <nav className="space-y-1">
@@ -44,7 +43,6 @@ function NavLinks({ onNavigate }) {
   );
 }
 
-// The round picture of the organization: its logo, or the first letter of its name.
 function OrgAvatar({ organization }) {
   if (organization.logoUrl) {
     return (
@@ -63,7 +61,6 @@ function OrgAvatar({ organization }) {
   );
 }
 
-// The organization's name, email and the Log out button, at the bottom of the menu.
 function AccountBox() {
   const { organization, logout } = useAuth();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -74,10 +71,8 @@ function AccountBox() {
     setLogoutError("");
 
     try {
-      // On success ProtectedRoute sees no organization and moves us to /login.
       await logout();
     } catch (error) {
-      // If logout fails the cookie is still there, so we must not pretend it worked.
       setLogoutError(getErrorMessage(error));
       setIsLoggingOut(false);
     }
@@ -106,13 +101,11 @@ function AccountBox() {
   );
 }
 
-// The frame around every organizer page: a menu on the left (a top bar on a phone) and the page next to it.
 function AppLayout() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
     <div className="min-h-screen">
-      {/* Wide screens: a fixed menu on the left. */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col justify-between border-r border-slate-200 bg-white p-5 lg:flex">
         <div className="space-y-8">
           <BrandMark />
@@ -121,7 +114,6 @@ function AppLayout() {
         <AccountBox />
       </aside>
 
-      {/* Phones and tablets: a top bar with a button that opens the same menu. */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white lg:hidden">
         <div className="flex items-center justify-between px-4 py-3">
           <BrandMark />
@@ -144,7 +136,6 @@ function AppLayout() {
 
       <div className="lg:pl-64">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-10">
-          {/* Outlet shows the page that matched the URL. */}
           <Outlet />
         </div>
       </div>

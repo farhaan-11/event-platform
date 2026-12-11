@@ -1,7 +1,5 @@
 import Textarea from "../ui/Textarea.jsx";
 
-// Edits a Contact section. The name, email and phone come from Step 1 (D16),
-// so the organizer only writes an extra note here.
 function ContactEditor({ section, sectionIndex, errors, errorPath, onDataChange }) {
   function handleNoteChange(event) {
     onDataChange({ ...section.data, note: event.target.value });

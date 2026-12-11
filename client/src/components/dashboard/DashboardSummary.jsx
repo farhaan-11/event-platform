@@ -1,12 +1,9 @@
-// The two blocks of the dashboard that show numbers (PDF Module 2):
-// the three count cards, and the latest registrations.
 
 import { Link } from "react-router";
 import { CalendarDays, Radio, Ticket, Users } from "lucide-react";
 import { formatDateTime } from "../../utils/dateTime.js";
 import Card from "../ui/Card.jsx";
 
-// Each count card has its own colour for the small icon tile.
 const toneClasses = {
   indigo: "bg-indigo-100 text-indigo-600",
   emerald: "bg-emerald-100 text-emerald-600",
@@ -28,7 +25,6 @@ function CountCard({ label, value, note, icon: Icon, tone }) {
   );
 }
 
-// Three numbers in a row on wide screens, one under the other on a phone.
 export function StatCards({ counts }) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -57,8 +53,6 @@ export function StatCards({ counts }) {
   );
 }
 
-// One registration: who, which event and ticket, and when.
-// Clicking it opens that event's Manage page, where the full details are.
 function RecentRegistrationRow({ registration }) {
   return (
     <li>

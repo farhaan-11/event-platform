@@ -1,5 +1,3 @@
-// /events/:id/manage: one event's home page for the organizer (PDF M9).
-// Top: event name + links. Then the stats, then the participants.
 
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
@@ -38,7 +36,6 @@ function ManageEventPage() {
   useEffect(() => {
     let isPageClosed = false;
 
-    // We load the event and its stats at the same time, so the page opens faster.
     async function loadEventAndStats() {
       try {
         const [savedEvent, eventStats] = await Promise.all([getEvent(eventId), getEventStats(eventId)]);
@@ -50,7 +47,6 @@ function ManageEventPage() {
         if (isPageClosed) {
           return;
         }
-        // 404 = no such event, or it belongs to another organization.
         if (error.response && error.response.status === 404) {
           setIsNotFound(true);
         } else {
@@ -110,14 +106,12 @@ function ManageEventPage() {
 
   const headerActions = (
     <div className="flex flex-wrap gap-2">
-      {/* Only a published event has a public page; drafts give 404 there. */}
       {isPublished && (
         <Button as="a" href={`/event/${event.slug}`} target="_blank" rel="noreferrer" variant="secondary" size="small">
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           View public page
         </Button>
       )}
-      {/* A cancelled event is read-only (A4), so we hide the edit link. */}
       {!isCancelled && (
         <Button as={Link} to={`/events/${eventId}/setup`} variant="secondary" size="small">
           <Pencil className="h-3.5 w-3.5" aria-hidden="true" />

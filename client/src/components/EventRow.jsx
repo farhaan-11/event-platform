@@ -4,7 +4,6 @@ import { formatDateTime } from "../utils/dateTime.js";
 import EventStatusBadge from "./EventStatusBadge.jsx";
 import Button from "./ui/Button.jsx";
 
-// The place line: "Online", the city, or nothing when an offline event has no city yet.
 function PlaceLine({ event }) {
   if (event.mode === "online") {
     return (
@@ -27,7 +26,6 @@ function PlaceLine({ event }) {
   return null;
 }
 
-// A bar that shows how many seats are taken. It turns red when the event is full.
 function SeatsBar({ registeredCount, maxRegistrations }) {
   if (!maxRegistrations) {
     return null;
@@ -57,7 +55,6 @@ function SeatsBar({ registeredCount, maxRegistrations }) {
   );
 }
 
-// One event on the dashboard: banner, status, date, place, seats and two buttons.
 function EventRow({ event }) {
   return (
     <article className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">

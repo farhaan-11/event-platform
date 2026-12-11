@@ -1,5 +1,3 @@
-// Shown when a list has nothing in it yet, e.g. "No events yet".
-// "icon" (optional) is a lucide icon component. "action" is optional, e.g. a "Create event" button.
 function EmptyState({ title, message, action, icon: Icon }) {
   return (
     <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">

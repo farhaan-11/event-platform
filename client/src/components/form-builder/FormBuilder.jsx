@@ -1,5 +1,3 @@
-// Step 3 of the setup screen: choose the questions on the registration form, then save.
-// Same idea as the Step 2 editor: we edit a draft copy and send it only on Save.
 
 import { useState } from "react";
 import { formFieldsSchema, getFieldErrors } from "@app/shared";
@@ -10,14 +8,10 @@ import ErrorMessage from "../ui/ErrorMessage.jsx";
 import FormFieldRow from "./FormFieldRow.jsx";
 import DynamicForm from "../registration/DynamicForm.jsx";
 
-// The same limit as the Zod schema.
 const MAX_FIELDS = 30;
 
-// A new field has no _id. The server gives it one on Save.
 const emptyField = { label: "", type: "text", required: false, options: [], key: null, isSystem: false };
 
-// A new field has no _id until Save, but DynamicForm stores answers by id.
-// So in the preview we give it a short-lived id like "new-3".
 function getPreviewFields(fields) {
   return fields.map((field, fieldIndex) => {
     if (field._id) {
@@ -27,11 +21,8 @@ function getPreviewFields(fields) {
   });
 }
 
-// The preview only checks the answers. Nothing is sent to the server.
 async function handlePreviewSubmit() {}
 
-// onSave gets the checked fields and must return the saved fields from the server.
-// It must throw the API error if saving fails.
 function FormBuilder({ event, onSave }) {
   const [draftFields, setDraftFields] = useState(event.formFields);
   const [fieldErrors, setFieldErrors] = useState({});
@@ -40,7 +31,6 @@ function FormBuilder({ event, onSave }) {
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [savedMessage, setSavedMessage] = useState("");
 
-  // Every edit goes through here, so we mark the form as changed in one place.
   function changeDraft(newFields) {
     setDraftFields(newFields);
     setHasUnsavedChanges(true);
@@ -59,7 +49,6 @@ function FormBuilder({ event, onSave }) {
 
   function handleRemoveField(fieldIndex) {
     const newFields = draftFields.filter((field, index) => index !== fieldIndex);
-    // Errors are stored by position, so after a remove they would point at the wrong row.
     setFieldErrors({});
     changeDraft(newFields);
   }
@@ -69,7 +58,6 @@ function FormBuilder({ event, onSave }) {
     setFormError("");
     setSavedMessage("");
 
-    // We check in the browser first with the same Zod schema the server uses.
     const result = formFieldsSchema.safeParse({ formFields: draftFields });
     if (!result.success) {
       setFieldErrors(getFieldErrors(result.error));
@@ -80,7 +68,6 @@ function FormBuilder({ event, onSave }) {
     setIsSaving(true);
     try {
       const savedFields = await onSave(result.data.formFields);
-      // We take the server's copy, so new fields get their _id.
       setDraftFields(savedFields);
       setHasUnsavedChanges(false);
       setSavedMessage("Saved");
@@ -99,7 +86,6 @@ function FormBuilder({ event, onSave }) {
 
   return (
     <div>
-      {/* Two columns on a wide screen: the questions on the left, the live form on the right. */}
       <div className="grid gap-6 @container 2xl:grid-cols-2">
         <div className="space-y-3">
           <p className="text-sm text-slate-500">

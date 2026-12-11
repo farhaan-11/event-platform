@@ -27,7 +27,6 @@ import EmptyState from "../components/ui/EmptyState.jsx";
 import ErrorMessage from "../components/ui/ErrorMessage.jsx";
 import Spinner from "../components/ui/Spinner.jsx";
 
-// The setup steps, in the PDF demo order (D17).
 const setupSteps = [
   { key: "details", label: "Details", title: "Event details", description: "The basics visitors see on your page." },
   { key: "landing-page", label: "Landing page", title: "Landing page", description: "Build the public page: sections, images and colors." },
@@ -43,7 +42,6 @@ const dashboardLink = (
   </Link>
 );
 
-// A step shows a tick when its work is done. The two builder steps always have a ready-made default.
 function isStepDone(stepKey, event) {
   if (!event) {
     return false;
@@ -60,8 +58,6 @@ function isStepDone(stepKey, event) {
   return false;
 }
 
-// The list of steps: down the left side on a wide screen, a scrolling row on a phone.
-// Before the event is saved, only "Details" can be opened.
 function Stepper({ activeStep, onStepChange, event }) {
   const isEventSaved = Boolean(event);
 
@@ -102,8 +98,6 @@ function Stepper({ activeStep, onStepChange, event }) {
   );
 }
 
-// /events/new (no id): an empty Step 1 form. Saving creates a draft.
-// /events/:id/setup: loads the event, and every step edits it.
 function EventSetupPage() {
   const { id: eventId } = useParams();
   const { organization } = useAuth();
@@ -119,21 +113,15 @@ function EventSetupPage() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
 
-  // Set by the create step, so we can say "created" once after the page changes.
   const isJustCreated = location.state && location.state.isJustCreated;
 
   useEffect(() => {
-    // A new event has nothing to load.
     if (!eventId) {
       return;
     }
 
-    // If the user just created the event, `isLoading` is still false (this page
-    // was /events/new a moment ago). We flip it on, so the organizer sees the
-    // spinner instead of a blank "Create event" form while we fetch the saved event.
     setIsLoading(true);
 
-    // If the user leaves the page before the answer comes, we must not update this page.
     let isPageClosed = false;
 
     async function loadEvent() {
@@ -146,7 +134,6 @@ function EventSetupPage() {
         if (isPageClosed) {
           return;
         }
-        // 404 = no such event, or it belongs to another organization.
         if (error.response && error.response.status === 404) {
           setIsNotFound(true);
         } else {
@@ -172,7 +159,6 @@ function EventSetupPage() {
     setReloadCount((count) => count + 1);
   }
 
-  // replace: true, so the Back button does not open the empty "new event" form again.
   async function handleCreate(details) {
     const createdEvent = await createEvent(details);
     navigate(`/events/${createdEvent._id}/setup`, {
@@ -186,28 +172,24 @@ function EventSetupPage() {
     setEvent(updatedEvent);
   }
 
-  // We keep the saved page in the event too, so other steps see the new version.
   async function handleLandingPageSave(landingPage) {
     const savedLandingPage = await updateLandingPage(eventId, landingPage);
     setEvent({ ...event, landingPage: savedLandingPage });
     return savedLandingPage;
   }
 
-  // Same idea for the form fields: other steps see the saved list.
   async function handleFormSave(formFields) {
     const savedFields = await updateFormFields(eventId, formFields);
     setEvent({ ...event, formFields: savedFields });
     return savedFields;
   }
 
-  // The server sends back the whole event, so we keep it as it is.
   async function handleTicketsSave(ticketData) {
     const savedEvent = await updateTickets(eventId, ticketData);
     setEvent(savedEvent);
     return savedEvent;
   }
 
-  // Both send back the whole event, so the status on top updates too.
   async function handlePublish() {
     const publishedEvent = await publishEvent(eventId);
     setEvent(publishedEvent);
@@ -230,7 +212,6 @@ function EventSetupPage() {
       await deleteEvent(eventId);
       navigate("/dashboard", { replace: true });
     } catch (error) {
-      // 409 = the event has registrations. The server's message says to cancel it instead.
       setDeleteError(getErrorMessage(error));
       setIsDeleting(false);
     }
@@ -279,7 +260,6 @@ function EventSetupPage() {
           <Users className="h-3.5 w-3.5" aria-hidden="true" />
           Participants
         </Button>
-        {/* A new tab, so the organizer keeps their place in the setup steps. */}
         <Button as={Link} to={`/events/${eventId}/preview`} target="_blank" rel="noreferrer" variant="secondary" size="small">
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           Preview
@@ -333,7 +313,6 @@ function EventSetupPage() {
             />
           )}
 
-          {/* key: a different event gets a fresh form, not the old event's values. */}
           {activeStep === "details" && isEventSaved && (
             <EventDetailsForm
               key={event._id}
@@ -343,8 +322,7 @@ function EventSetupPage() {
             />
           )}
 
-          {/* These two editors stay mounted and are only hidden, so unsaved edits
-              are not lost when the organizer clicks another step. */}
+          {/* hidden, not unmounted, so unsaved edits stay */}
           {isEventSaved && (
             <div className={activeStep === "landing-page" ? "" : "hidden"}>
               <LandingPageEditor key={event._id} event={event} onSave={handleLandingPageSave} />

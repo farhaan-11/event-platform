@@ -1,5 +1,3 @@
-// The frame every section shares: a white card with a small bar in the theme color before the title.
-// The page puts it inside a column, so the page decides the width.
 
 function SectionBlock({ title, children }) {
   return (

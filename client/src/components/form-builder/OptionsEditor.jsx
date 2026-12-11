@@ -1,15 +1,9 @@
-// The list of choices for a dropdown, radio or checkbox field (PDF Module 5).
-// The organizer types each option in its own box, and can add or remove options.
 
 import { Plus, X } from "lucide-react";
 import Input from "../ui/Input.jsx";
 
-// The same limit as the Zod schema (formFields.js).
 const MAX_OPTIONS = 20;
 
-// options: the current list of option texts.
-// errorStart: where this field's errors start, e.g. "formFields.3".
-// onChange gets the new list of options.
 function OptionsEditor({ options, idStart, errorStart, errors, onChange }) {
   function handleOptionChange(optionIndex, newText) {
     const newOptions = [...options];
@@ -27,7 +21,6 @@ function OptionsEditor({ options, idStart, errorStart, errors, onChange }) {
   }
 
   const canAddOption = options.length < MAX_OPTIONS;
-  // An error about the whole list, e.g. "Add at least one option".
   const listError = errors[`${errorStart}.options`];
 
   return (
@@ -36,7 +29,6 @@ function OptionsEditor({ options, idStart, errorStart, errors, onChange }) {
 
       <div className="space-y-2">
         {options.map((option, optionIndex) => (
-          // We use the position as the key: two options can have the same text while typing.
           <div key={optionIndex} className="flex items-start gap-2">
             <Input
               className="flex-1"

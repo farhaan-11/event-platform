@@ -10,10 +10,6 @@ import ErrorMessage from "./ui/ErrorMessage.jsx";
 import ImageUploadField from "./ui/ImageUploadField.jsx";
 import { useUploadTracker } from "../hooks/useUploadTracker.js";
 
-// The form keeps every value flat (venueName, startTime …), because that is easy to bind to inputs.
-// Before saving we turn it into the shape the API wants (venue: { … }, startAt …).
-
-// Empty form for a new event. Organizer and contact start with the organization's own details.
 export function newEventValues(organization) {
   return {
     name: "",
@@ -35,7 +31,6 @@ export function newEventValues(organization) {
   };
 }
 
-// Form values from a saved event, for editing.
 export function savedEventValues(event) {
   const start = splitDateTime(event.startAt);
   const end = splitDateTime(event.endAt);
@@ -48,8 +43,6 @@ export function savedEventValues(event) {
     startTime: start.time,
     endTime: end.time,
     mode: event.mode,
-    // An online event has no venue (the server clears it on the mode flip).
-    // Optional chaining keeps the form open when venue is missing on reload.
     venueName: event.venue?.name ?? "",
     venueAddress: event.venue?.address ?? "",
     venueCity: event.venue?.city ?? "",
@@ -62,7 +55,6 @@ export function savedEventValues(event) {
   };
 }
 
-// One date for the whole event (A10): start and end use the same date.
 function toEventDetails(values) {
   return {
     name: values.name,
@@ -85,7 +77,6 @@ function toEventDetails(values) {
   };
 }
 
-// Error names from Zod or the server → the input that should show the message.
 const errorFieldNames = {
   startAt: "startTime",
   endAt: "endTime",
@@ -103,7 +94,6 @@ function toFormErrors(apiErrors, values) {
     formErrors[formFieldName] = message;
   }
 
-  // Without a date both times look broken, so we point the user to the date instead.
   if (!values.date) {
     formErrors.date = "Choose the event date";
     delete formErrors.startTime;
@@ -113,7 +103,6 @@ function toFormErrors(apiErrors, values) {
   return formErrors;
 }
 
-// One block of the form: the title and a short help text on the left, the fields on the right.
 function FormSection({ title, description, children }) {
   return (
     <section className="grid gap-4 py-6 first:pt-0 2xl:grid-cols-3 2xl:gap-8">
@@ -126,7 +115,6 @@ function FormSection({ title, description, children }) {
   );
 }
 
-// One of the two big choices: "In person" or "Online".
 function ModeOption({ value, checked, onChange, icon: Icon, title, text }) {
   let boxClasses = "border-slate-200 bg-white hover:border-slate-300";
   if (checked) {
@@ -147,9 +135,6 @@ function ModeOption({ value, checked, onChange, icon: Icon, title, text }) {
   );
 }
 
-// Step 1 of the setup screen. The same form creates a new event and edits a saved one.
-// onSave gets the API-shaped details. It must throw the API error if saving fails.
-// isNew: this is the "create" form, so the start time must be in the future.
 function EventDetailsForm({ initialValues, submitLabel, onSave, isNew = false }) {
   const [values, setValues] = useState(initialValues);
   const [fieldErrors, setFieldErrors] = useState({});
@@ -158,9 +143,6 @@ function EventDetailsForm({ initialValues, submitLabel, onSave, isNew = false })
   const [savedMessage, setSavedMessage] = useState("");
   const { isUploading, handleUploadingChange } = useUploadTracker();
 
-  // One handler for all inputs: the input's "name" says which value to update.
-  // We also drop the red error under this field, so the message does not stay
-  // stuck while the organizer is fixing it.
   function handleChange(event) {
     const { name, value } = event.target;
     setValues({ ...values, [name]: value });
@@ -172,8 +154,6 @@ function EventDetailsForm({ initialValues, submitLabel, onSave, isNew = false })
     }
   }
 
-  // Banner and logo give us a URL, not an input event. Uploads finish later, maybe both
-  // at once, so we update from the newest values (currentValues) and never undo other changes.
   function handleImageChange(fieldName, newUrl) {
     setValues((currentValues) => ({ ...currentValues, [fieldName]: newUrl }));
     setSavedMessage("");
@@ -185,8 +165,6 @@ function EventDetailsForm({ initialValues, submitLabel, onSave, isNew = false })
     setFormError("");
     setSavedMessage("");
 
-    // We check in the browser first with the same Zod schema the server uses.
-    // A new event also checks that it starts in the future.
     const details = toEventDetails(values);
     let schema = eventDetailsSchema;
     if (isNew) {
@@ -198,7 +176,6 @@ function EventDetailsForm({ initialValues, submitLabel, onSave, isNew = false })
       return;
     }
 
-    // An old event can still be edited. We only stop a start time that was moved into the past.
     const isStartChanged = values.date !== initialValues.date || values.startTime !== initialValues.startTime;
     if (!isNew && isStartChanged && isStartInPast(details.startAt)) {
       setFieldErrors({ startTime: START_IN_PAST_MESSAGE });
@@ -223,7 +200,6 @@ function EventDetailsForm({ initialValues, submitLabel, onSave, isNew = false })
 
   const isOffline = values.mode === "offline";
 
-  // This error shows at once while the organizer types, before pressing Save.
   const liveErrors = {};
   if (values.startTime && values.endTime && values.endTime <= values.startTime) {
     liveErrors.endTime = "End time must be after the start time";
@@ -231,7 +207,6 @@ function EventDetailsForm({ initialValues, submitLabel, onSave, isNew = false })
   const shownErrors = { ...liveErrors, ...fieldErrors };
 
   return (
-    // noValidate: we show our own error messages instead of the browser's popups.
     <form onSubmit={handleSubmit} noValidate>
       {formError && (
         <div className="mb-4">
@@ -440,10 +415,8 @@ function EventDetailsForm({ initialValues, submitLabel, onSave, isNew = false })
         </FormSection>
       </div>
 
-      {/* The save bar sticks to the bottom of the screen, so Save is always in reach. */}
       <div className="sticky bottom-0 -mx-5 -mb-5 mt-6 flex items-center justify-end gap-4 rounded-b-xl border-t border-slate-200 bg-white/90 px-5 py-4 backdrop-blur sm:-mx-6 sm:-mb-6 sm:px-6">
         {savedMessage && <span className="text-sm font-medium text-green-700">{savedMessage}</span>}
-        {/* We wait for uploads to finish, else the new image URL would not be saved. */}
         <Button type="submit" variant="gradient" isLoading={isSaving} disabled={isUploading}>
           {submitLabel}
         </Button>

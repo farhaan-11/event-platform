@@ -13,15 +13,12 @@ import Spinner from "../components/ui/Spinner.jsx";
 import EventRow from "../components/EventRow.jsx";
 import { StatCards, RecentRegistrations } from "../components/dashboard/DashboardSummary.jsx";
 
-// An event is "upcoming" until it ends, so an event that is running right now is still upcoming.
-// Upcoming: the soonest first. Past: the one that ended last comes first.
 function splitEvents(events) {
   const now = new Date();
   const upcomingEvents = [];
   const pastEvents = [];
 
   for (const event of events) {
-    // A cancelled event is never upcoming, even if its date is in the future.
     const isCancelled = event.status === "cancelled";
     if (!isCancelled && new Date(event.endAt) >= now) {
       upcomingEvents.push(event);
@@ -36,7 +33,6 @@ function splitEvents(events) {
   return { upcomingEvents, pastEvents };
 }
 
-// The two tabs "Upcoming (2)" and "Past (5)". The active one has a blue line under it.
 function EventTabs({ activeTab, onTabChange, upcomingCount, pastCount }) {
   const tabs = [
     { key: "upcoming", label: "Upcoming", count: upcomingCount },
@@ -77,14 +73,11 @@ function DashboardPage() {
   const [isLoadingEvents, setIsLoadingEvents] = useState(true);
   const [eventsError, setEventsError] = useState("");
   const [activeTab, setActiveTab] = useState("upcoming");
-  // "Try again" adds 1 here, and the effect below loads the events again.
   const [reloadCount, setReloadCount] = useState(0);
 
   useEffect(() => {
-    // If the user leaves the page before the answer comes, we must not update this page.
     let isPageClosed = false;
 
-    // We load the event list and the dashboard numbers at the same time.
     async function loadEvents() {
       try {
         const [eventList, dashboardData] = await Promise.all([getEvents(), getDashboard()]);

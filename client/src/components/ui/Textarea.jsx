@@ -1,4 +1,3 @@
-// A multi-line text box with a label, an optional hint and an error message (same look as Input).
 function Textarea({ label, id, error, hint, className = "", rows = 4, ...otherProps }) {
   let borderClass = "border-gray-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20";
   if (error) {

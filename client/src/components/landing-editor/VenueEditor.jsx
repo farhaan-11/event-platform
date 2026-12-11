@@ -1,8 +1,6 @@
 import Input from "../ui/Input.jsx";
 import Textarea from "../ui/Textarea.jsx";
 
-// Edits a Venue Details section. The address (or online link) comes from Step 1 (D16),
-// so the organizer only adds a map link and notes here.
 function VenueEditor({ section, sectionIndex, errors, errorPath, onDataChange }) {
   function handleChange(fieldName, newValue) {
     onDataChange({ ...section.data, [fieldName]: newValue });

@@ -3,9 +3,6 @@ import Input from "../ui/Input.jsx";
 import Button from "../ui/Button.jsx";
 import ImageUploadField from "../ui/ImageUploadField.jsx";
 
-// Edits an About section: the main text and the list of highlights.
-// errorPath is like "sections.0", so the content error is errors["sections.0.data.content"].
-// onDataUpdate is for image uploads: it takes a function (oldData → newData) and runs it on the newest data.
 function AboutEditor({ section, sectionIndex, errors, errorPath, onDataChange, onDataUpdate, onUploadingChange }) {
   const data = section.data;
 
@@ -28,7 +25,6 @@ function AboutEditor({ section, sectionIndex, errors, errorPath, onDataChange, o
     onDataChange({ ...data, highlights: newHighlights });
   }
 
-  // We stop at 10, the same limit as the Zod schema.
   const canAddHighlight = data.highlights.length < 10;
 
   return (

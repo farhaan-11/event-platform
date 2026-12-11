@@ -1,12 +1,8 @@
-// Zod schema for Step 2: the event's landing page (SPEC §1 LandingPage, D15, D21).
-// The page editor and the server both use it, so the rules are the same in both places.
-// Mongoose stores section "data" as a free object, so this file is the real check of its shape.
 
 import { z } from "zod";
 import { FONT_OPTIONS } from "../constants.js";
 import { isWebLink } from "./common.js";
 
-// A color like "#4F46E5": "#" and then 6 hex digits.
 const HEX_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
 
 const MAX_SECTIONS = 7;
@@ -19,7 +15,6 @@ function requiredText(label, maxLength) {
     .max(maxLength, `${label} can be at most ${maxLength} characters`);
 }
 
-// Text the organizer may leave empty. A missing value becomes "".
 function optionalText(label, maxLength) {
   return z
     .string()
@@ -28,15 +23,12 @@ function optionalText(label, maxLength) {
     .default("");
 }
 
-// An image link that may be empty. Only http and https links are allowed.
 const optionalImageLink = z
   .string()
   .trim()
   .max(500, "Image link can be at most 500 characters")
   .refine((text) => text === "" || isWebLink(text), "Image must be a valid link")
   .default("");
-
-// ---------- Section data, one schema per section type ----------
 
 const aboutData = z.object({
   content: requiredText("About text", 5000),
@@ -57,7 +49,6 @@ const scheduleData = z.object({
   items: z.array(scheduleItem).max(30, "You can add at most 30 schedule items").default([]),
 });
 
-// A website link that may be empty. Only http and https, so "javascript:..." can never be saved.
 function optionalWebLink(label) {
   return z
     .string()
@@ -97,22 +88,15 @@ const faqsData = z.object({
   items: z.array(faqItem).max(20, "You can add at most 20 questions").default([]),
 });
 
-// Venue shows the event's own address or online link from Step 1 (D16).
-// The organizer can add a map link and a note, e.g. "Gate 2, near the parking".
 const venueData = z.object({
   mapUrl: optionalWebLink("Map link"),
   notes: optionalText("Notes", 500),
 });
 
-// Contact shows the event's own organizer name, email and phone (D16).
-// The organizer can only add a short note here.
 const contactData = z.object({
   note: optionalText("Note", 500),
 });
 
-// ---------- One section = type + title + data ----------
-
-// We build each section schema the same way, only "type" and "data" change.
 function sectionOf(type, dataSchema) {
   return z.object({
     type: z.literal(type),
@@ -121,8 +105,6 @@ function sectionOf(type, dataSchema) {
   });
 }
 
-// "type" decides which data schema Zod uses (D15).
-// All 7 section types from the PDF (SECTION_TYPES in constants).
 const sectionSchema = z.discriminatedUnion(
   "type",
   [
@@ -137,7 +119,7 @@ const sectionSchema = z.discriminatedUnion(
   { error: "This section type is not supported" }
 );
 
-// Each section type may appear only once on a page (D15).
+// each section type only once
 function checkNoRepeatedSections(sections, context) {
   const seenTypes = new Set();
 
@@ -152,8 +134,6 @@ function checkNoRepeatedSections(sections, context) {
     seenTypes.add(section.type);
   });
 }
-
-// ---------- The whole landing page ----------
 
 const themeSchema = z.object(
   {
@@ -174,7 +154,6 @@ const heroSchema = z.object(
   { error: "Page heading is required" }
 );
 
-// PUT /api/events/:id/landing-page: the whole page is sent and saved together (D21).
 export const landingPageSchema = z.object({
   template: z.enum(["classic"], { error: "Choose a template" }),
   theme: themeSchema,

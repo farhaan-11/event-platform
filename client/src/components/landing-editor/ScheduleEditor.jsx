@@ -3,7 +3,6 @@ import Button from "../ui/Button.jsx";
 
 const emptyScheduleItem = { time: "", title: "", description: "" };
 
-// Edits a Schedule section: a list of items, each with a time, a title and a description.
 function ScheduleEditor({ section, sectionIndex, errors, errorPath, onDataChange }) {
   const items = section.data.items;
 
@@ -22,7 +21,6 @@ function ScheduleEditor({ section, sectionIndex, errors, errorPath, onDataChange
     onDataChange({ ...section.data, items: newItems });
   }
 
-  // We stop at 30, the same limit as the Zod schema.
   const canAddItem = items.length < 30;
 
   return (

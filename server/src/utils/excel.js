@@ -1,5 +1,3 @@
-// Turns rows of values into a nicely formatted Excel file (.xlsx) for the participant export.
-// Same rows as the CSV, but here we can set colors, fonts and column widths.
 
 import ExcelJS from "exceljs";
 
@@ -13,7 +11,7 @@ const MIN_COLUMN_WIDTH = 14;
 const MAX_COLUMN_WIDTH = 45;
 const HEADER_ROW_HEIGHT = 26;
 
-// Checkbox answers are a list, so we join them with "; " (same as the CSV).
+// checkbox answers are a list, joined with "; " like the CSV
 function valueToText(value) {
   if (value === null || value === undefined) {
     return "";
@@ -27,7 +25,7 @@ function valueToText(value) {
 const thinBorder = { style: "thin", color: { argb: BORDER_COLOR } };
 const allBorders = { top: thinBorder, left: thinBorder, bottom: thinBorder, right: thinBorder };
 
-// We make each column as wide as its longest text, but never too small or too big.
+// make each column as wide as its longest text, but never too small or too big.
 function getColumnWidth(rows, columnIndex) {
   let longestTextLength = 0;
   for (const row of rows) {
@@ -73,8 +71,8 @@ export async function buildExcelFile(rows) {
   const workbook = new ExcelJS.Workbook();
   const sheet = workbook.addWorksheet("Participants");
 
-  // We always save every cell as a plain text string. So a phone like 7390000000 never
-  // becomes 7.39E+09, and a text like "=1+1" is shown as text and never runs as a formula.
+
+ 
   for (const row of rows) {
     const textCells = [];
     for (const value of row) {

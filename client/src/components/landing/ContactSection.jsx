@@ -1,7 +1,6 @@
 import { Mail, Phone, User } from "lucide-react";
 import SectionBlock from "./SectionBlock.jsx";
 
-// One contact row: a round icon in the theme color, a small label, and the value.
 function ContactItem({ icon: Icon, label, children }) {
   return (
     <div className="flex items-center gap-3">
@@ -16,8 +15,6 @@ function ContactItem({ icon: Icon, label, children }) {
   );
 }
 
-// Contact: shows the event's own organizer details from Step 1 (D16), plus the organizer's note.
-// Nothing is copied into the section, so a change in Step 1 shows here at once.
 function ContactSection({ section, event }) {
   const { note } = section.data;
 

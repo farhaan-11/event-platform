@@ -1,11 +1,9 @@
 import SectionBlock from "./SectionBlock.jsx";
 
-// The first letter of the name, shown in a circle when a speaker has no photo.
 function getInitial(name) {
   return name.trim().charAt(0).toUpperCase();
 }
 
-// Speakers / Guests: one card per person with photo, name, designation and bio.
 function SpeakersSection({ section }) {
   const { items } = section.data;
 

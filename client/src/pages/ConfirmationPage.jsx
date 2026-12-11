@@ -9,7 +9,6 @@ import ErrorMessage from "../components/ui/ErrorMessage.jsx";
 import Spinner from "../components/ui/Spinner.jsx";
 import { formatDate, formatTime } from "../utils/dateTime.js";
 
-// "Hall A, MG Road, Pune" for offline events, or the online link.
 function getLocationText(event) {
   if (event.mode === "online") {
     return event.onlineUrl;
@@ -20,7 +19,6 @@ function getLocationText(event) {
   return filledParts.join(", ");
 }
 
-// One detail: a round icon, a small label and the value.
 function DetailItem({ icon: Icon, label, children }) {
   return (
     <div className="flex items-start gap-3">
@@ -35,8 +33,6 @@ function DetailItem({ icon: Icon, label, children }) {
   );
 }
 
-// /event/:slug/confirmed/:code: shown after a successful registration (PDF M8).
-// The data comes from the server, so a refresh or a shared link shows the same page.
 function ConfirmationPage() {
   const { slug, code } = useParams();
 
@@ -48,7 +44,6 @@ function ConfirmationPage() {
   const [isCopied, setIsCopied] = useState(false);
 
   useEffect(() => {
-    // If the visitor leaves before the answer comes, we must not update this page.
     let isPageClosed = false;
 
     async function loadConfirmation() {
@@ -87,7 +82,6 @@ function ConfirmationPage() {
       setIsCopied(true);
       setTimeout(() => setIsCopied(false), 2000);
     } catch {
-      // The browser blocked copying. The code is on screen, so the visitor can copy it by hand.
     }
   }
 
@@ -129,7 +123,6 @@ function ConfirmationPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-indigo-50/40 to-violet-50/40 p-4 sm:p-8">
       <section className="w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-slate-200">
-        {/* The success band: a big tick, so the visitor knows at once it worked. */}
         <div className="bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 px-6 py-8 text-center text-white sm:px-10">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white/20 ring-4 ring-white/30">
             <Check className="h-7 w-7" strokeWidth={3} aria-hidden="true" />
@@ -145,7 +138,6 @@ function ConfirmationPage() {
             </p>
           )}
 
-          {/* The code sits in a dashed box, like a ticket stub. */}
           <div className="rounded-xl border-2 border-dashed border-indigo-200 bg-indigo-50/50 p-5 text-center">
             <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Your registration code</p>
             <p className="mt-2 font-mono text-3xl font-bold tracking-widest text-slate-900">

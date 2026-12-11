@@ -2,10 +2,7 @@ import SectionBlock from "./SectionBlock.jsx";
 
 const linkClasses = "text-(--page-primary) hover:underline";
 
-// The place part. It reads the event's own venue or online link from Step 1 (D16),
-// so a change in Step 1 shows here at once.
 function EventPlace({ event }) {
-  // For an online event the "venue" is the online link (A9).
   if (event.mode === "online") {
     return (
       <div>
@@ -26,7 +23,6 @@ function EventPlace({ event }) {
   );
 }
 
-// Venue Details: the place, an optional map link and the organizer's notes.
 function VenueSection({ section, event }) {
   const { mapUrl, notes } = section.data;
 

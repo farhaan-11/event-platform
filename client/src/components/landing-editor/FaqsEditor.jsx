@@ -4,10 +4,8 @@ import Button from "../ui/Button.jsx";
 
 const emptyFaq = { question: "", answer: "" };
 
-// We stop at 20, the same limit as the Zod schema.
 const MAX_FAQS = 20;
 
-// Edits an FAQs section: a list of questions with their answers.
 function FaqsEditor({ section, sectionIndex, errors, errorPath, onDataChange }) {
   const items = section.data.items;
 

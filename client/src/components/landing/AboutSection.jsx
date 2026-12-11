@@ -1,8 +1,6 @@
 import { Check } from "lucide-react";
 import SectionBlock from "./SectionBlock.jsx";
 
-// About: the description, a list of highlights, and an optional image.
-// whitespace-pre-line keeps the line breaks the organizer typed.
 function AboutSection({ section }) {
   const { content, highlights, imageUrl } = section.data;
 

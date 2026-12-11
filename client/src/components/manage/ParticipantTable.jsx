@@ -1,10 +1,8 @@
-// The participant list: one row per registration, newest first. Clicking a row opens the details.
 
 import { formatDateTime } from "../../utils/dateTime.js";
 import Badge from "../ui/Badge.jsx";
 import Button from "../ui/Button.jsx";
 
-// A round avatar with the first letter of the name.
 function Avatar({ name }) {
   return (
     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-sm font-semibold text-white">
@@ -34,12 +32,10 @@ function ParticipantRow({ registration, onOpen }) {
       </td>
       <td className="whitespace-nowrap px-4 py-3 text-slate-600">{formatDateTime(registration.createdAt)}</td>
       <td className="px-4 py-3 text-right">
-        {/* A real button too, so keyboard users can open the details. */}
         <button
           type="button"
           className="text-sm font-medium text-indigo-600 hover:underline"
           onClick={(event) => {
-            // We stop here so the row click does not open the details a second time.
             event.stopPropagation();
             onOpen(registration.id);
           }}
@@ -51,7 +47,6 @@ function ParticipantRow({ registration, onOpen }) {
   );
 }
 
-// "Showing 21-40 of 230" + Previous / Next.
 function Pagination({ page, limit, total, onPageChange }) {
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const firstShown = (page - 1) * limit + 1;
@@ -77,7 +72,6 @@ function Pagination({ page, limit, total, onPageChange }) {
 function ParticipantTable({ result, onOpen, onPageChange }) {
   return (
     <div>
-      {/* On a small screen the table scrolls sideways instead of breaking the page. */}
       <div className="overflow-x-auto rounded-xl border border-slate-200">
         <table className="w-full text-left text-sm">
           <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">

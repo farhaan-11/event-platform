@@ -1,6 +1,3 @@
-// Finds the real type of an image from its first bytes ("magic bytes").
-// The file name and the browser's type can be faked (a PDF renamed to .png),
-// but the first bytes of the file cannot.
 
 export const WRONG_IMAGE_TYPE_MESSAGE = "Only JPG, PNG or WEBP images are allowed";
 

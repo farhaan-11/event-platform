@@ -1,6 +1,3 @@
-// HTML templates for the emails we send (D9).
-// We keep the templates in one place, separate from the sender, so the Brevo
-// wrapper stays about "how to send" and this file stays about "what to say".
 
 import { env } from "../config/env.js";
 
@@ -28,12 +25,8 @@ function formatIstDateTime(date) {
   return `${day} ${month} ${year}, ${hours}:${minutes} ${suffix} IST`;
 }
 
-// Email bodies go through mail clients that strip <style>, so we use inline
-// styles only. We also keep the markup small: just enough to look like a real
-// confirmation, not a marketing design.
-//
-// A mail client cannot be trusted to escape anything inside the HTML, so we
-// escape every value we drop in.
+// mail clients strip <style>, so styles are inline
+
 function escapeHtml(text) {
   return String(text)
     .replace(/&/g, "&amp;")
@@ -51,7 +44,7 @@ function buildVenueLine(event) {
     const safeUrl = escapeHtml(event.onlineUrl);
     return `Online event: <a href="${safeUrl}">${safeUrl}</a>`;
   }
-  // The venue is an object { name, address, city }. We join the parts that are filled in.
+  // venue is { name, address, city }, join the filled parts
   const venue = event.venue || {};
   const parts = [venue.name, venue.address, venue.city].filter(Boolean);
   if (parts.length > 0) {
@@ -61,7 +54,7 @@ function buildVenueLine(event) {
 }
 
 // Builds { subject, html } for the confirmation mail.
-// We take the pieces we need, not the whole Mongoose doc, so this function is
+
 // easy to call from tests.
 export function confirmationEmail({ registration, event, organization }) {
   const subject = `You're registered for ${event.name}`;

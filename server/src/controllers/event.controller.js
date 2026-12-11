@@ -1,5 +1,3 @@
-// Controllers only handle req/res. The real work is in services/event.service.js.
-// requireAuth has set req.organization, and validateBody has cleaned req.body.
 
 import { sendSuccess } from "../utils/response.js";
 import * as eventService from "../services/event.service.js";

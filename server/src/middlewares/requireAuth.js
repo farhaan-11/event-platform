@@ -1,5 +1,3 @@
-// Runs before every 🔒 route. It finds the logged-in organization from the cookie
-// and puts it on req.organization, so controllers never trust an id from the client.
 
 import mongoose from "mongoose";
 import Organization from "../models/Organization.js";
@@ -14,22 +12,18 @@ export async function requireAuth(req, res, next) {
     throw new AppError(401, NOT_LOGGED_IN_MESSAGE);
   }
 
-  // readToken gives null if the token is broken, changed or expired.
   const organizationId = readToken(token);
   if (!organizationId) {
     throw new AppError(401, NOT_LOGGED_IN_MESSAGE);
   }
 
-  // A bad id format would make findById throw, and the user would get a 500.
   if (!mongoose.isValidObjectId(organizationId)) {
     throw new AppError(401, NOT_LOGGED_IN_MESSAGE);
   }
 
-  // We read the organization on every request, so a deactivated account
-  // is blocked at once, even if its cookie is still valid.
+  // read the org on every request, so a blocked account stops at once
   const organization = await Organization.findById(organizationId);
 
-  // The account was deleted after the cookie was given.
   if (!organization) {
     throw new AppError(401, NOT_LOGGED_IN_MESSAGE);
   }

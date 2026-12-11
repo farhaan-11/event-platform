@@ -9,7 +9,6 @@ import EmptyState from "../components/ui/EmptyState.jsx";
 import ErrorMessage from "../components/ui/ErrorMessage.jsx";
 import Spinner from "../components/ui/Spinner.jsx";
 
-// /event/:slug: the page anyone can open without logging in (PDF M7).
 function PublicEventPage() {
   const { slug } = useParams();
 
@@ -20,7 +19,6 @@ function PublicEventPage() {
   const [reloadCount, setReloadCount] = useState(0);
 
   useEffect(() => {
-    // If the visitor leaves before the answer comes, we must not update this page.
     let isPageClosed = false;
 
     async function loadEvent() {
@@ -34,7 +32,6 @@ function PublicEventPage() {
         if (isPageClosed) {
           return;
         }
-        // 404 = no such event, or it is still a draft.
         if (error.response && error.response.status === 404) {
           setIsNotFound(true);
         } else {
@@ -60,13 +57,11 @@ function PublicEventPage() {
     setReloadCount((count) => count + 1);
   }
 
-  // A quiet reload of seats and status: no spinner, so the form and its answers stay on screen.
   async function refreshSeats() {
     try {
       const data = await getPublicEvent(slug);
       setPageData(data);
     } catch {
-      // We keep the old numbers. The visitor already sees the server's error message.
     }
   }
 
@@ -105,7 +100,6 @@ function PublicEventPage() {
         </p>
       )}
 
-      {/* The form is always at the bottom of the page (D14), inside the page theme. */}
       <LandingPage event={event}>
         <RegisterSection event={event} registration={registration} onSeatsChanged={refreshSeats} />
       </LandingPage>

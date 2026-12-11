@@ -1,7 +1,5 @@
 import SectionBlock from "./SectionBlock.jsx";
 
-// FAQs: each question opens and closes on click.
-// <details> does this in the browser itself, so we need no state and no JavaScript.
 function FaqsSection({ section }) {
   const { items } = section.data;
 

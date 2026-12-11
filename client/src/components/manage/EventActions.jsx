@@ -1,6 +1,3 @@
-// The organizer's event actions on the Manage page (PDF M9):
-// publish, unpublish, close/reopen registrations, cancel and delete.
-// The server checks every rule again; the buttons only hide actions that cannot work.
 
 import { useState } from "react";
 import { useNavigate } from "react-router";
@@ -17,10 +14,8 @@ import Button from "../ui/Button.jsx";
 import Card from "../ui/Card.jsx";
 import ErrorMessage from "../ui/ErrorMessage.jsx";
 
-// onEventChange gets the updated event from the server after an action works.
 function EventActions({ event, onEventChange }) {
   const navigate = useNavigate();
-  // Which action is running right now ("publish", "close", …), or "" for none.
   const [runningAction, setRunningAction] = useState("");
   const [actionError, setActionError] = useState("");
 
@@ -28,7 +23,6 @@ function EventActions({ event, onEventChange }) {
   const isDraft = event.status === "draft";
   const isCancelled = event.status === "cancelled";
 
-  // We run one action at a time and show the server's message if it fails.
   async function runAction(actionName, sendRequest) {
     setActionError("");
     setRunningAction(actionName);
@@ -47,7 +41,6 @@ function EventActions({ event, onEventChange }) {
   }
 
   function handleUnpublish() {
-    // Unpublishing after people have signed up would surprise them, so we ask once.
     const isSure = window.confirm(
       "Unpublish this event? The public page will show a 404 until you publish again. The server blocks this if anyone has already registered."
     );
@@ -66,7 +59,6 @@ function EventActions({ event, onEventChange }) {
   }
 
   function handleCancel() {
-    // Cancel cannot be undone (A4), so we ask once more.
     const isSure = window.confirm(
       "Cancel this event? This cannot be undone. Nobody can register, and the event can no longer be edited. Existing registrations are kept."
     );
@@ -76,8 +68,6 @@ function EventActions({ event, onEventChange }) {
     runAction("cancel", cancelEvent);
   }
 
-  // Delete goes back to the dashboard, because this page is about to go away.
-  // The server returns 409 if the event has registrations (then cancel instead).
   async function handleDelete() {
     const isSure = window.confirm(`Delete "${event.name}"? This cannot be undone.`);
     if (!isSure) {
@@ -95,7 +85,6 @@ function EventActions({ event, onEventChange }) {
     }
   }
 
-  // A cancelled event has no actions left. We only explain what it means.
   if (isCancelled) {
     return (
       <section className="h-full rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">

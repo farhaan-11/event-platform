@@ -6,17 +6,10 @@ import { getErrorMessage } from "../../api/client.js";
 import { getImageFileError } from "../../utils/imageFile.js";
 import Spinner from "./Spinner.jsx";
 
-// An image field that uploads at once: choose a file → it goes to S3 → we keep its URL.
-// The parent saves only the URL (e.g. bannerUrl) with its own Save button.
-// onUploadingChange(true / false) lets the parent block Save while a file is still uploading.
-// The upload finishes later, so onImageChange must update the parent's NEWEST state
-// (setState(current => ...)), else it would undo what was typed meanwhile.
 function ImageUploadField({ label, id, imageUrl, onImageChange, onUploadingChange, error, hint }) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
 
-  // If this field is removed while uploading (e.g. its speaker is removed),
-  // we must not write the URL into another item. This flag tells us it is gone.
   const isMountedRef = useRef(true);
   useEffect(() => {
     isMountedRef.current = true;
@@ -27,13 +20,11 @@ function ImageUploadField({ label, id, imageUrl, onImageChange, onUploadingChang
 
   async function handleFileChange(event) {
     const file = event.target.files[0];
-    // We clear the input, so choosing the same file again still fires onChange.
     event.target.value = "";
     if (!file) {
       return;
     }
 
-    // We check type and size in the browser first, so a wrong file is never sent.
     const fileError = getImageFileError(file);
     if (fileError) {
       setUploadError(fileError);
@@ -57,7 +48,6 @@ function ImageUploadField({ label, id, imageUrl, onImageChange, onUploadingChang
       if (isMountedRef.current) {
         setIsUploading(false);
       }
-      // The parent still needs to know the upload is over, even if this field is gone.
       onUploadingChange(false);
     }
   }
@@ -67,7 +57,6 @@ function ImageUploadField({ label, id, imageUrl, onImageChange, onUploadingChang
     onImageChange("");
   }
 
-  // Our own upload error first, then an error from the form (e.g. from the server).
   const shownError = uploadError || error;
 
   let borderClass = "border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/40";
@@ -79,7 +68,6 @@ function ImageUploadField({ label, id, imageUrl, onImageChange, onUploadingChang
     <div>
       <span className="mb-1.5 block text-sm font-medium text-slate-700">{label}</span>
 
-      {/* The whole box is a label, so a click anywhere opens the file chooser. */}
       <label
         htmlFor={id}
         className={`flex cursor-pointer items-center gap-3 rounded-lg border border-dashed bg-white p-3 transition ${borderClass}`}

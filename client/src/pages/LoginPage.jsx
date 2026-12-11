@@ -18,9 +18,6 @@ function LoginPage() {
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // One handler for all inputs: the input's "name" says which value to update.
-  // We also drop the red error under this field, so the message does not stay
-  // stuck while the user is fixing it.
   function handleChange(event) {
     const { name, value } = event.target;
     setValues({ ...values, [name]: value });
@@ -36,7 +33,6 @@ function LoginPage() {
     setFieldErrors({});
     setFormError("");
 
-    // We check in the browser first with the same Zod schema the server uses.
     const result = loginSchema.safeParse(values);
     if (!result.success) {
       setFieldErrors(getFieldErrors(result.error));
@@ -45,7 +41,6 @@ function LoginPage() {
 
     setIsSubmitting(true);
     try {
-      // On success GuestRoute sees the organization and moves us to the dashboard.
       await login(result.data.email, result.data.password);
     } catch (error) {
       const serverFieldErrors = getServerFieldErrors(error);
@@ -71,7 +66,6 @@ function LoginPage() {
         </>
       }
     >
-      {/* noValidate: we show our own error messages instead of the browser's popups. */}
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {formError && <ErrorMessage message={formError} />}
 

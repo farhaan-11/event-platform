@@ -1,6 +1,3 @@
-// Zod schemas for signup and login (SPEC §1 Organization, §3 Auth).
-// The client form and the server both use these, so the rules are the same in both places.
-// Zod drops any field that is not listed here (D11).
 
 import { z } from "zod";
 import { emailField, phoneField } from "./common.js";
@@ -16,7 +13,7 @@ export const signupSchema = z.object({
 
   phone: phoneField,
 
-  // We do not trim the password: a space can be part of it.
+  // password is not trimmed, spaces count
   password: z
     .string({ error: "Password is required" })
     .min(8, "Password must be at least 8 characters")
@@ -30,7 +27,7 @@ export const signupSchema = z.object({
     .default(""),
 });
 
-// Login only checks that both fields are filled. We never tell which one was wrong.
+// login never says which field was wrong
 export const loginSchema = z.object({
   email: emailField,
   password: z

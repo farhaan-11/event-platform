@@ -1,5 +1,3 @@
-// What a new event starts with (D22), so the organizer never sees an empty form
-// or an empty page. Each function returns new objects, so two events never share one.
 
 export function defaultFormFields() {
   return [

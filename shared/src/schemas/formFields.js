@@ -1,6 +1,3 @@
-// Zod schema for Step 3: the registration form fields (SPEC §1 FormField, A2).
-// The form builder and the server both use it, so the rules are the same in both places.
-// key and isSystem are not listed here, so Zod drops them: only the server sets them.
 
 import { z } from "zod";
 import { FIELD_TYPES, OPTION_FIELD_TYPES } from "../constants.js";
@@ -15,8 +12,6 @@ const optionText = z
   .min(1, "Option cannot be empty")
   .max(100, "Option can be at most 100 characters");
 
-// _id is sent for fields that already exist, so the server keeps the same id (D6).
-// A new field has no _id.
 const formField = z.object({
   _id: objectIdField.optional(),
   label: z
@@ -33,7 +28,6 @@ function needsOptions(type) {
   return OPTION_FIELD_TYPES.includes(type);
 }
 
-// Dropdown, radio and checkbox need 1 to 20 different options.
 function checkOptions(field, context) {
   if (!needsOptions(field.type)) {
     return;
@@ -53,7 +47,6 @@ function checkOptions(field, context) {
     return;
   }
 
-  // We compare without case, so "Yes" and "yes" count as the same option.
   const seenOptions = new Set();
   for (const option of field.options) {
     const lowerOption = option.toLowerCase();
@@ -69,8 +62,6 @@ function checkOptions(field, context) {
   }
 }
 
-// Other types do not use options. We empty the list, so old options
-// do not stay behind when the organizer changes a dropdown into a text field.
 function removeUnusedOptions(field) {
   if (needsOptions(field.type)) {
     return field;
@@ -80,8 +71,6 @@ function removeUnusedOptions(field) {
 
 const checkedFormField = formField.superRefine(checkOptions).transform(removeUnusedOptions);
 
-// Two questions cannot have the same label, else the organizer and the CSV cannot tell them apart.
-// We compare without case, so "Phone" and "phone" count as the same.
 function checkUniqueLabels(formData, context) {
   const seenLabels = new Set();
   formData.formFields.forEach((field, index) => {

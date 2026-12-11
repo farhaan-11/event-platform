@@ -16,7 +16,6 @@ import Input from "../ui/Input.jsx";
 import Select from "../ui/Select.jsx";
 import OptionsEditor from "./OptionsEditor.jsx";
 
-// All 9 types the organizer can pick (PDF Module 5), in the order shown in the list.
 const builderTypes = [
   { value: "text", label: "Short text", icon: Type },
   { value: "textarea", label: "Long text", icon: AlignLeft },
@@ -41,22 +40,16 @@ function needsOptions(type) {
   return OPTION_FIELD_TYPES.includes(type);
 }
 
-// One question of the form: label, type, required, options, and a Remove button.
-// Full Name and Email (isSystem) are locked: nothing here can change them (A2).
 function FormFieldRow({ field, fieldIndex, errors, onChange, onRemove }) {
   const idStart = `form-field-${fieldIndex}`;
   const errorStart = `formFields.${fieldIndex}`;
   const builderType = getBuilderType(field.type);
   const TypeIcon = builderType.icon;
 
-  // Phone (a field with a key) keeps its type, so registrations can copy the number (A12).
   const isTypeLocked = field.isSystem || Boolean(field.key);
 
-  // We keep the old options when the type changes, so switching back does not lose them.
-  // The schema empties them on Save for types that do not use options.
   function handleTypeChange(newType) {
     let newOptions = field.options;
-    // We give one empty box, so the organizer sees where to type the first option.
     if (needsOptions(newType) && field.options.length === 0) {
       newOptions = [""];
     }

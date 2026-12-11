@@ -1,6 +1,3 @@
-// Step 2 of the setup screen: edit the page heading and each section, then save.
-// The preview below uses the same LandingPage as the public page (D20),
-// and it shows the unsaved changes while the organizer types.
 
 import { useState } from "react";
 import {
@@ -34,7 +31,6 @@ import ThemeEditor from "./ThemeEditor.jsx";
 import { useUploadTracker } from "../../hooks/useUploadTracker.js";
 import { createSection, getMissingSectionTypes, getSectionTypeLabel } from "./sectionTypes.js";
 
-// Section type → the inputs that edit it. Same idea as sectionComponents in LandingPage.
 const sectionEditors = {
   about: AboutEditor,
   schedule: ScheduleEditor,
@@ -45,7 +41,6 @@ const sectionEditors = {
   contact: ContactEditor,
 };
 
-// Section type → its icon on the section card.
 const sectionIcons = {
   about: Info,
   schedule: CalendarClock,
@@ -56,7 +51,6 @@ const sectionIcons = {
   contact: Phone,
 };
 
-// A small round icon button for move up, move down and remove.
 function IconButton({ label, icon: Icon, onClick, disabled = false, isDanger = false }) {
   let colorClasses = "text-slate-500 hover:bg-slate-100 hover:text-slate-800";
   if (isDanger) {
@@ -77,7 +71,6 @@ function IconButton({ label, icon: Icon, onClick, disabled = false, isDanger = f
   );
 }
 
-// A white card with a title, used for "Page look" and "Top of the page".
 function EditorCard({ title, children }) {
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
@@ -87,10 +80,7 @@ function EditorCard({ title, children }) {
   );
 }
 
-// onSave gets the checked landing page and must return the saved page from the server.
-// It must throw the API error if saving fails.
 function LandingPageEditor({ event, onSave }) {
-  // draft = the organizer's working copy. The saved event changes only on Save.
   const [draft, setDraft] = useState(event.landingPage);
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState("");
@@ -98,10 +88,8 @@ function LandingPageEditor({ event, onSave }) {
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [savedMessage, setSavedMessage] = useState("");
   const { isUploading, handleUploadingChange } = useUploadTracker();
-  // Only one section card is open at a time, so a long page stays short on screen.
   const [openSectionKey, setOpenSectionKey] = useState(null);
 
-  // Every edit goes through here, so we mark the page as changed in one place.
   function changeDraft(newDraft) {
     setDraft(newDraft);
     setHasUnsavedChanges(true);
@@ -122,9 +110,6 @@ function LandingPageEditor({ event, onSave }) {
     changeDraft({ ...draft, sections: newSections });
   }
 
-  // Image uploads finish later, maybe several at once. Each one must start from the
-  // NEWEST draft, else it would undo the others. So we use setDraft(currentDraft => ...),
-  // and we find the section by its key, because its position may have changed meanwhile.
   function handleSectionDataUpdate(sectionKey, updateData) {
     setDraft((currentDraft) => {
       const newSections = currentDraft.sections.map((section) => {
@@ -146,14 +131,11 @@ function LandingPageEditor({ event, onSave }) {
     changeDraft({ ...draft, sections: newSections });
   }
 
-  // Errors are saved by position (e.g. "sections.2.title"). After a move or a remove,
-  // that position holds another section, so we clear the old errors.
   function clearErrors() {
     setFieldErrors({});
     setFormError("");
   }
 
-  // direction is -1 (up) or +1 (down). We swap the section with its neighbour.
   function handleMoveSection(sectionIndex, direction) {
     const otherIndex = sectionIndex + direction;
     if (otherIndex < 0 || otherIndex >= draft.sections.length) {
@@ -179,14 +161,12 @@ function LandingPageEditor({ event, onSave }) {
     changeDraft({ ...draft, sections: newSections });
   }
 
-  // A new section goes at the end and opens at once. The organizer can move it up after.
   function handleAddSection(type) {
     const newSection = createSection(type);
     changeDraft({ ...draft, sections: [...draft.sections, newSection] });
     setOpenSectionKey(newSection.clientKey);
   }
 
-  // Opening a section that is already open closes it.
   function handleToggleSection(sectionKey) {
     if (openSectionKey === sectionKey) {
       setOpenSectionKey(null);
@@ -195,7 +175,6 @@ function LandingPageEditor({ event, onSave }) {
     }
   }
 
-  // True if any error belongs to this section (its title or its content).
   function sectionHasError(sectionIndex) {
     const errorStart = `sections.${sectionIndex}.`;
     return Object.keys(fieldErrors).some((errorName) => errorName.startsWith(errorStart));
@@ -206,14 +185,12 @@ function LandingPageEditor({ event, onSave }) {
     setFormError("");
     setSavedMessage("");
 
-    // We check in the browser first with the same Zod schema the server uses.
     const result = landingPageSchema.safeParse(draft);
     if (!result.success) {
       const errors = getFieldErrors(result.error);
       setFieldErrors(errors);
       setFormError("Please fix the highlighted fields");
 
-      // We open the first section with a problem, so the organizer sees it at once.
       const brokenIndex = draft.sections.findIndex((section, index) =>
         Object.keys(errors).some((errorName) => errorName.startsWith(`sections.${index}.`))
       );
@@ -227,8 +204,6 @@ function LandingPageEditor({ event, onSave }) {
     setIsSaving(true);
     try {
       const savedLandingPage = await onSave(result.data);
-      // We take the server's copy, so the draft has the saved values (trimmed, new ids).
-      // Saved sections get new ids, so we keep the same card open by its position.
       const openIndex = draft.sections.findIndex((section) => (section._id || section.clientKey) === openSectionKey);
       setDraft(savedLandingPage);
       if (openIndex >= 0 && savedLandingPage.sections[openIndex]) {
@@ -247,10 +222,8 @@ function LandingPageEditor({ event, onSave }) {
     }
   }
 
-  // The preview gets the saved event with the draft page, so it shows changes before Save.
   const previewEvent = { ...event, landingPage: draft };
 
-  // Only types that are not on the page yet can be added (D15).
   const missingSectionTypes = getMissingSectionTypes(draft.sections);
   const lastSectionIndex = draft.sections.length - 1;
 
@@ -292,13 +265,11 @@ function LandingPageEditor({ event, onSave }) {
           <div className="space-y-3">
             {draft.sections.map((section, sectionIndex) => {
               const SectionEditor = sectionEditors[section.type];
-              // We skip a type this editor does not know yet, so the screen never breaks.
               if (!SectionEditor) {
                 return null;
               }
 
               const errorPath = `sections.${sectionIndex}`;
-              // A saved section has an _id. A new one has a clientKey until it is saved.
               const sectionKey = section._id || section.clientKey;
               const isOpen = openSectionKey === sectionKey;
               const hasError = sectionHasError(sectionIndex);
@@ -416,7 +387,6 @@ function LandingPageEditor({ event, onSave }) {
 
         <div>
           <h3 className="mb-3 text-sm font-semibold text-slate-900">Live preview</h3>
-          {/* A browser frame around the page, so it looks like the real thing. The frame scrolls, the page stays short. */}
           <div className="overflow-hidden rounded-xl border border-slate-300 shadow-sm">
             <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-100 px-4 py-2.5">
               <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
@@ -439,11 +409,9 @@ function LandingPageEditor({ event, onSave }) {
         </div>
       )}
 
-      {/* The save bar sticks to the bottom of the screen, so Save is always in reach. */}
       <div className="sticky bottom-0 -mx-5 -mb-5 mt-6 flex items-center justify-end gap-4 rounded-b-xl border-t border-slate-200 bg-white/90 px-5 py-4 backdrop-blur sm:-mx-6 sm:-mb-6 sm:px-6">
         {hasUnsavedChanges && <span className="text-sm font-medium text-amber-600">Unsaved changes</span>}
         {savedMessage && <span className="text-sm font-medium text-green-700">{savedMessage}</span>}
-        {/* We wait for uploads to finish, else the new image URL would not be saved. */}
         <Button variant="gradient" isLoading={isSaving} disabled={isUploading} onClick={handleSave}>
           Save landing page
         </Button>

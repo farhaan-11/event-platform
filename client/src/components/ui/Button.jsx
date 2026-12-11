@@ -14,9 +14,6 @@ const sizeClasses = {
   small: "min-h-8 px-3 py-1.5 text-xs",
 };
 
-// A button with a loading state.
-// While isLoading is true the button is disabled, so a double click cannot submit twice.
-// "as" lets us draw a link that looks like a button: <Button as={Link} to="/events/new">.
 function Button({
   as: Tag = "button",
   children,
@@ -33,7 +30,6 @@ function Button({
     "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60";
   const classes = `${baseClasses} ${sizeClasses[size]} ${variantClasses[variant]} ${className}`;
 
-  // A link has no type and cannot be disabled, so we add those only for a real <button>.
   if (Tag !== "button") {
     return (
       <Tag className={classes} {...otherProps}>

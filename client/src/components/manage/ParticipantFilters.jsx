@@ -1,5 +1,3 @@
-// Search box + ticket dropdown + date range above the participant table (PDF M9).
-// The parent keeps the values; this component only shows them and reports changes.
 
 import { Search } from "lucide-react";
 import Input from "../ui/Input.jsx";
@@ -36,7 +34,6 @@ function ParticipantFilters({ searchText, filters, ticketCategories, onSearchTex
         ))}
       </Select>
 
-      {/* The "to" box cannot pick a day before "from", so the range is always in order (V10). */}
       <Input
         id="participant-from"
         label="Registered from"
@@ -54,7 +51,6 @@ function ParticipantFilters({ searchText, filters, ticketCategories, onSearchTex
         onChange={(event) => onFilterChange("to", event.target.value)}
       />
 
-      {/* The button keeps its place even when hidden, so the row does not jump. */}
       <Button variant="secondary" className={hasAnyFilter ? "" : "invisible"} onClick={onClear}>
         Clear
       </Button>

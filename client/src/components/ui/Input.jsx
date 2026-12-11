@@ -1,11 +1,6 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 
-// A text input with a label, an optional icon, an optional hint and an error message under it.
-// "id" links the label to the input, so clicking the label focuses the input.
-// "icon" is a lucide icon component shown inside the box on the left.
-// "hint" is small helper text, e.g. "At least 8 characters". An error replaces it.
-// A password input gets a show / hide button on the right.
 function Input({ label, id, error, hint, icon: Icon, type = "text", className = "", ...otherProps }) {
   const [isPasswordShown, setIsPasswordShown] = useState(false);
 

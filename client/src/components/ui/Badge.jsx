@@ -1,4 +1,3 @@
-// A small coloured label, e.g. "Published". tone picks the colour.
 const toneClasses = {
   gray: "bg-gray-100 text-gray-700",
   green: "bg-green-100 text-green-700",

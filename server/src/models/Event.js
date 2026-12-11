@@ -1,6 +1,3 @@
-// Event = one event that an organization creates and manages (SPEC §1 Event).
-// Tickets, form fields and the landing page live inside the event,
-// because they are always loaded and saved together with it.
 
 import mongoose from "mongoose";
 import {
@@ -11,7 +8,6 @@ import {
   SECTION_TYPES,
 } from "@app/shared";
 
-// We use this for array limits, e.g. "max 10 ticket categories".
 function maxItems(limit) {
   return {
     validator: (list) => list.length <= limit,
@@ -19,39 +15,28 @@ function maxItems(limit) {
   };
 }
 
-// One ticket type, e.g. "VIP" with 50 seats.
-// We check "unique name inside the event" with Zod in C6, not here.
 const ticketSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 50 },
   quantity: { type: Number, required: true, min: 1 },
-  // Only seat booking changes this, never a request body.
+  // only seat booking changes this
   soldCount: { type: Number, default: 0, min: 0 },
 });
 
-// One question on the registration form.
-// Mongoose keeps each field's _id, so old answers still match after edits.
 const formFieldSchema = new mongoose.Schema({
-  // key marks the special fields (name, email, phone). Other fields have null.
   key: { type: String, enum: ["name", "email", "phone", null], default: null },
   label: { type: String, required: true, trim: true, maxlength: 100 },
   type: { type: String, required: true, enum: FIELD_TYPES },
   required: { type: Boolean, default: false },
-  // Only dropdown, radio and checkbox use options.
   options: { type: [String], default: [] },
-  // true for Full Name and Email: the organizer cannot remove or change them.
   isSystem: { type: Boolean, default: false },
 });
 
-// One block on the event page (About, Schedule …).
-// data has a different shape for each type, so we keep it flexible here.
-// Zod checks the exact shape of data in C4.
 const sectionSchema = new mongoose.Schema({
   type: { type: String, required: true, enum: SECTION_TYPES },
   title: { type: String, required: true, trim: true, maxlength: 100 },
   data: { type: mongoose.Schema.Types.Mixed, default: {} },
 });
 
-// _id: false because the landing page is not a list item, it needs no id.
 const landingPageSchema = new mongoose.Schema(
   {
     template: { type: String, enum: ["classic"], default: "classic" },
@@ -71,16 +56,15 @@ const landingPageSchema = new mongoose.Schema(
 
 const eventSchema = new mongoose.Schema(
   {
-    // Only the server sets this, from the logged-in organization.
+    // set by the server only
     organizationId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Organization",
       required: true,
     },
-    // Part of the public link: /event/<slug>. Made once from the name, never changed.
+    // public link, made once, never changes
     slug: { type: String, required: true, unique: true },
 
-    // Step 1: event details.
     name: { type: String, required: true, trim: true, maxlength: 150 },
     description: { type: String, required: true, trim: true, maxlength: 5000 },
     category: { type: String, required: true, trim: true, maxlength: 50 },
@@ -99,7 +83,6 @@ const eventSchema = new mongoose.Schema(
     bannerUrl: { type: String, default: "" },
     logoUrl: { type: String, default: "" },
 
-    // State of the event. Only the publish / unpublish / cancel actions change it.
     status: {
       type: String,
       enum: Object.values(EVENT_STATUS),
@@ -109,9 +92,8 @@ const eventSchema = new mongoose.Schema(
     registrationStartAt: { type: Date, default: null },
     registrationEndAt: { type: Date, default: null },
 
-    // Seats for the whole event. Set when tickets are saved (C6).
     maxRegistrations: { type: Number, default: 0, min: 0 },
-    // Only seat booking changes this, never a request body.
+    // only seat booking changes this
     registeredCount: { type: Number, default: 0, min: 0 },
 
     ticketCategories: { type: [ticketSchema], default: [], validate: maxItems(10) },
@@ -121,9 +103,6 @@ const eventSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Checks that need more than one field. They run before every save.
-// Zod runs the same checks first, so a user never sees these messages.
-// They are a safety net, so bad data never reaches the database.
 eventSchema.pre("validate", function () {
   if (this.startAt && this.endAt && this.endAt <= this.startAt) {
     this.invalidate("endAt", "End time must be after the start time");
@@ -141,7 +120,6 @@ eventSchema.pre("validate", function () {
   }
 });
 
-// The dashboard and the event list load one org's events, newest first.
 eventSchema.index({ organizationId: 1, startAt: -1 });
 
 const Event = mongoose.model("Event", eventSchema);

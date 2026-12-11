@@ -4,8 +4,6 @@ import { getErrorMessage, getServerFieldErrors } from "../../api/client.js";
 import Button from "../ui/Button.jsx";
 import ErrorMessage from "../ui/ErrorMessage.jsx";
 
-// The same checks the server makes before publishing (D18), so the organizer
-// sees what is missing before pressing the button. The server still checks again.
 function getChecklist(event) {
   const hasTickets = event.ticketCategories.length > 0;
   const hasStart = Boolean(event.registrationStartAt);
@@ -30,8 +28,6 @@ function getChecklist(event) {
   ];
 }
 
-// Setup Step 5. Shows the checklist, the Publish / Unpublish button and,
-// once published, the public link. Publish problems also come from the server (D18).
 function PublishPanel({ event, onPublish, onUnpublish }) {
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -45,7 +41,6 @@ function PublishPanel({ event, onPublish, onUnpublish }) {
   const checklist = getChecklist(event);
   const isReady = checklist.every((item) => item.isDone);
 
-  // We run the chosen action and show its error, so both buttons share one flow.
   async function runAction(action) {
     setIsSaving(true);
     setErrorMessage("");
@@ -56,7 +51,6 @@ function PublishPanel({ event, onPublish, onUnpublish }) {
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
 
-      // A 400 lists every failed publish check, e.g. { ticketCategories: "Add at least 1 ..." }.
       const fieldErrors = getServerFieldErrors(error);
       if (fieldErrors) {
         setProblems(Object.values(fieldErrors));
@@ -84,7 +78,6 @@ function PublishPanel({ event, onPublish, onUnpublish }) {
       setIsCopied(true);
       setTimeout(() => setIsCopied(false), 2000);
     } catch {
-      // The browser blocked copying. The link is still visible, so the organizer can copy it by hand.
     }
   }
 

@@ -1,5 +1,3 @@
-// A dropdown with a label and an error message (same look as Input).
-// Pass the <option> tags as children.
 function Select({ label, id, error, hint, className = "", children, ...otherProps }) {
   let borderClass = "border-gray-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20";
   if (error) {

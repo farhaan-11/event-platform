@@ -4,18 +4,14 @@ import ImageUploadField from "../ui/ImageUploadField.jsx";
 
 const emptySponsor = { name: "", logoUrl: "", website: "" };
 
-// We stop at 20, the same limit as the Zod schema.
 const MAX_SPONSORS = 20;
 
-// Edits a Sponsors section: a list of sponsor names and websites.
-// One field of one item, set on the newest data. Image uploads use it (see onDataUpdate).
 function setItemField(oldData, itemIndex, fieldName, newValue) {
   const newItems = [...oldData.items];
   newItems[itemIndex] = { ...oldData.items[itemIndex], [fieldName]: newValue };
   return { ...oldData, items: newItems };
 }
 
-// onDataUpdate is for image uploads: it takes a function (oldData → newData) and runs it on the newest data.
 function SponsorsEditor({ section, sectionIndex, errors, errorPath, onDataChange, onDataUpdate, onUploadingChange }) {
   const items = section.data.items;
 

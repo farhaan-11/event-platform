@@ -1,5 +1,3 @@
-// The small coloured "Draft" / "Published" / "Cancelled" label.
-// The dashboard row and the Manage page both use it, so the colours stay the same.
 
 import Badge from "./ui/Badge.jsx";
 

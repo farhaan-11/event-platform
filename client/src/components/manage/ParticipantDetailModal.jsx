@@ -1,5 +1,3 @@
-// A popup with one participant's full details and every answer (PDF M9 "full details").
-// It loads the registration itself, using the id of the row that was clicked.
 
 import { useEffect, useState } from "react";
 import { getErrorMessage } from "../../api/client.js";
@@ -9,7 +7,6 @@ import { X } from "lucide-react";
 import ErrorMessage from "../ui/ErrorMessage.jsx";
 import Spinner from "../ui/Spinner.jsx";
 
-// Turns a saved answer into text. Checkbox answers are a list, so we join them.
 function formatAnswerValue(value) {
   if (value === null || value === undefined || value === "") {
     return "Not answered";
@@ -64,7 +61,6 @@ function ParticipantDetailModal({ eventId, registrationId, onClose }) {
     };
   }, [eventId, registrationId]);
 
-  // The Escape key closes the popup, like most popups on the web.
   useEffect(() => {
     function handleKeyDown(event) {
       if (event.key === "Escape") {
@@ -79,14 +75,12 @@ function ParticipantDetailModal({ eventId, registrationId, onClose }) {
   }, [onClose]);
 
   return (
-    // Clicking the dark area outside the box closes it too.
     <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-sm" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="participant-detail-title"
         className="h-full w-full max-w-md overflow-y-auto bg-white p-6 shadow-2xl sm:p-8"
-        // We stop here so a click inside the box does not close it.
         onClick={(event) => event.stopPropagation()}
       >
         <div className="mb-4 flex items-start justify-between gap-4">
@@ -120,7 +114,6 @@ function ParticipantDetailModal({ eventId, registrationId, onClose }) {
             </dl>
 
             <h3 className="mb-1 text-sm font-semibold text-slate-700">Answers</h3>
-            {/* Each answer shows the label it had when the person registered (D6). */}
             <dl>
               {(registration.answers || []).map((answer) => (
                 <DetailLine key={answer.fieldId} label={answer.label} value={formatAnswerValue(answer.value)} />

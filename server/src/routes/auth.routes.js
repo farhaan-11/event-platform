@@ -1,4 +1,3 @@
-// URLs under /api/auth (SPEC §3 Auth).
 
 import { Router } from "express";
 import { signupSchema, loginSchema } from "@app/shared";
@@ -10,8 +9,6 @@ import { signup, login, logout, me } from "../controllers/auth.controller.js";
 
 const router = Router();
 
-// Signup is a multipart form: text fields + an optional "logo" file.
-// multer must run before validateBody, because multer is what fills req.body here.
 router.post(
   "/signup",
   authRateLimit,
