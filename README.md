@@ -11,7 +11,16 @@ Built as a take-home for **Addon Shareware** (December 2026).
 
 ### Test account
 
-Sign-up is open — the reviewer can make an organization in under a minute: open the live link, click **Sign up**, and fill the form. Any valid email works; no approval step, no waitlist. The dashboard opens as soon as the sign-up succeeds.
+Log in on the live link with this ready-made organization account. It already has one published event with a few registrations, so the dashboard and the manage page are not empty.
+
+| | |
+|---|---|
+| Email | `jhondoe@gmail.com` |
+| Password | `Jhon@12345` |
+
+Demo event (public page, anyone can register): https://event-platform-uspl.onrender.com/event/zuno-ai-study-workshop
+
+This account is shared, so to try edit, cancel or delete, please create your own event. You can also make your own organization: click **Sign up** on the live link. Any valid email works, with no approval step. There is no admin account, because the admin panel is a skipped bonus item.
 
 > The service is on Render's free plan, so the first page after ~15 minutes of idle time takes about 50 seconds to wake up. Everything after that is instant.
 
